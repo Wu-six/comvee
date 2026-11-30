@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>患者移动端原型 · 屏南县医院</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#EADCC6;display:flex;align-items:center;justify-content:center;
+  min-height:100vh;color:#3B2A1D;
+}
+:root{
+  --blue:#BE7846;--blue-l:#FBEFDD;--green:#4C9A67;--green-l:#EDF6EC;
+  --orange:#E08A3C;--orange-l:#FCEDDF;--red:#D9584F;--red-l:#FBEAE6;
+  --purple:#9D6A78;--purple-l:#F8ECEF;
+  --text:#3B2A1D;--text2:#7C6653;--text3:#A99787;--line:#F1E8DB;
+}
+
+/* ============ 手机外壳 ============ */
+.phone{
+  width:390px;height:844px;background:#fff;border-radius:46px;position:relative;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 40px 90px -25px rgba(90,58,28,.32),0 0 0 11px #2E2318,0 0 0 13px #4B3A2A;
+}
+.statusbar{
+  flex:0 0 auto;height:46px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px 0 30px;font-size:13px;font-weight:600;background:#fff;z-index:20;
+}
+.sb-r{display:flex;align-items:center;gap:6px;}
+.sb-bar{display:flex;align-items:flex-end;gap:2px;height:10px;}
+.sb-bar i{display:block;width:3px;background:#3B2A1D;border-radius:1px;}
+.sb-bat{width:22px;height:11px;border:1.4px solid #3B2A1D;border-radius:3px;position:relative;}
+.sb-bat::after{content:'';position:absolute;right:-4px;top:3px;width:2px;height:5px;background:#3B2A1D;border-radius:0 1px 1px 0;}
+.sb-bat i{position:absolute;inset:1.5px;background:#3B2A1D;border-radius:1px;display:block;}
+
+.app{flex:1;position:relative;overflow:hidden;background:#FBF4E6;}
+
+/* ============ 通用 ============ */
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;background:#FBF4E6;}
+.page.active{display:block;}
+.page-body{padding:14px 16px 30px;}
+
+.nav{
+  position:sticky;top:0;z-index:12;height:50px;display:flex;align-items:center;
+  padding:0 14px;background:#fff;border-bottom:1px solid var(--line);
+}
+.nav-title{flex:1;text-align:center;font-size:16px;font-weight:600;}
+.nav-back,.nav-right{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--text);cursor:pointer;}
+.nav-back{margin-left:-6px;}
+.nav-right{font-size:16px;color:var(--text2);}
+
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(150,100,55,.07);}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;}
+.sec-head h3{font-size:15px;font-weight:600;letter-spacing:.2px;}
+.sec-head .more{font-size:12px;color:var(--text3);cursor:pointer;display:flex;align-items:center;gap:2px;}
+
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;flex:0 0 auto;}
+.tag-blue{background:var(--blue-l);color:var(--blue);}
+.tag-green{background:var(--green-l);color:var(--green);}
+.tag-orange{background:var(--orange-l);color:var(--orange);}
+.tag-red{background:var(--red-l);color:var(--red);}
+.tag-gray{background:#F6EEE1;color:var(--text2);}
+
+.chev{color:#CFBFA9;font-size:18px;flex:0 0 auto;}
+
+/* ============ 首页 ============ */
+.home-hero{
+  background:linear-gradient(150deg,#D9995F 0%,#C2804A 50%,#B26A39 100%);
+  padding:20px 18px 26px;border-radius:0 0 26px 26px;color:#fff;position:relative;overflow:hidden;
+}
+.home-hero::after{
+  content:'';position:absolute;right:-50px;top:-60px;width:170px;height:170px;
+  background:rgba(255,255,255,.12);border-radius:50%;
+}
+.hero-row{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+.greet{font-size:22px;font-weight:600;letter-spacing:.3px;}
+.avatar-lg{
+  width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.22);
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;
+  border:1.5px solid rgba(255,255,255,.45);
+}
+
+.list-card{padding:4px 14px;}
+.todo-item{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.todo-item:last-child{border-bottom:none;}
+.todo-ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 auto;}
+.todo-main{flex:1;min-width:0;}
+.todo-main b{display:block;font-size:13.5px;font-weight:500;}
+.todo-main em{display:block;font-style:normal;font-size:11.5px;color:var(--text3);margin-top:3px;}
+
+/* 快捷功能区 */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#fff;border-radius:16px;padding:18px 8px;box-shadow:0 2px 12px rgba(150,100,55,.07);}
+.quick-item{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
+.quick-item:active{opacity:.65;}
+.qi-ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;}
+.quick-item span{font-size:12px;color:var(--text2);}
+
+.course{display:flex;gap:12px;background:#fff;border-radius:16px;padding:11px;margin-bottom:10px;box-shadow:0 2px 12px rgba(150,100,55,.07);cursor:pointer;position:relative;overflow:hidden;}
+.course:active{background:#FDF7EC;}
+.course-img{width:74px;height:56px;border-radius:11px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;letter-spacing:1px;}
+.course-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;}
+.course-main b{font-size:13.5px;font-weight:600;line-height:1.4;}
+.course-main em{font-style:normal;font-size:11.5px;color:var(--text3);margin-top:6px;}
+
+/* ============ 知识学习页 ============ */
+.learn-section{margin-top:16px;}
+.learn-section h3{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.learn-section h3 span{font-size:12px;font-weight:400;color:var(--text3);cursor:pointer;}
+
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.kb-item{
+  background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 12px rgba(150,100,55,.07);cursor:pointer;
+}
+.kb-item:active{background:#FDF7EC;}
+.kb-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto;}
+.kb-info b{display:block;font-size:13.5px;font-weight:600;}
+.kb-info em{display:block;font-style:normal;font-size:11px;color:var(--text3);margin-top:3px;}
+
+.cat-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{flex:0 0 auto;padding:6px 14px;border-radius:20px;background:#fff;font-size:12.5px;color:var(--text2);box-shadow:0 1px 4px rgba(20,40,80,.04);cursor:pointer;transition:.15s;}
+.cat-tab.active{background:var(--blue);color:#fff;font-weight:500;}
+
+/* 我的课程列表页 */
+.my-course-list-card {
+  background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(150,100,55,.07);cursor:pointer;
+}
+.mcl-top{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:8px;}
+.mcl-title{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--text);}
+.mcl-progress{display:flex;align-items:center;gap:10px;}
+.mcl-bar{flex:1;height:6px;background:#F1E8DB;border-radius:3px;overflow:hidden;}
+.mcl-bar i{display:block;height:100%;background:var(--blue);border-radius:3px;}
+.mcl-text{font-size:12px;color:var(--blue);font-weight:500;}
+
+/* ============ 课程详情页 ============ */
+.course-hero{
+  width:100%;height:200px;background:linear-gradient(135deg,#D3925C,#E9BD8C);
+  display:flex;align-items:center;justify-content:center;color:#fff;position:relative;
+}
+.course-hero .play-btn{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.25);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;}
+.course-hero .play-btn::after{content:'';display:block;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid #fff;margin-left:4px;}
+.course-detail-body{padding:20px 16px;background:#fff;border-radius:20px 20px 0 0;margin-top:-20px;position:relative;z-index:2;}
+.cd-title{font-size:18px;font-weight:700;margin-bottom:10px;}
+.cd-meta{display:flex;gap:12px;font-size:12px;color:var(--text3);margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+
+.chapter-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.chapter-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; background: #FDF7EC; border-radius: 12px; font-size: 14px; cursor: pointer;
+}
+.chapter-item.active { background: #FBEFDD; color: var(--blue); }
+.chapter-item .ch-left { display: flex; align-items: center; gap: 8px; }
+.chapter-item .ch-num { font-size: 12px; color: var(--text3); width: 16px; }
+.chapter-item.active .ch-num { color: var(--blue); }
+
+.cd-content{font-size:14px;line-height:1.8;color:var(--text2);margin-top:16px;}
+.cd-content p{margin-bottom:12px;}
+
+/* ============ 处方页 ============ */
+.rx-hero{
+  background:linear-gradient(150deg,#D3925C,#B96F3E);border-radius:18px;padding:17px 18px;color:#fff;
+  box-shadow:0 10px 24px -8px rgba(185,111,62,.45);
+}
+.rx-hero-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;opacity:.9;}
+.rx-badge{background:rgba(255,255,255,.24);padding:3px 10px;border-radius:20px;font-weight:500;}
+.rx-hero h2{font-size:17px;font-weight:600;margin-top:13px;letter-spacing:.2px;}
+.rx-hero p{font-size:11.5px;opacity:.85;margin-top:6px;}
+.rx-progress{margin-top:15px;}
+.rx-progress-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;}
+.rx-progress-bar i{display:block;height:100%;background:#fff;border-radius:6px;}
+.rx-progress span{display:block;font-size:11px;opacity:.9;margin-top:7px;}
+
+.rx-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.rx-mini div{background:#fff;border-radius:14px;padding:13px 8px;text-align:center;box-shadow:0 2px 12px rgba(150,100,55,.07);}
+.rx-mini strong{display:block;font-size:17px;font-weight:600;color:var(--blue);}
+.rx-mini span{display:block;font-size:11px;color:var(--text3);margin-top:5px;}
+
+.seg-wrap {
+  position: sticky; top: 50px; z-index: 11;
+  display: flex; align-items: center;
+  background: #fff; border-bottom: 1px solid var(--line); padding: 0 4px;
+}
+.seg-wrap .nav-arrow { width: 24px; height: 24px; box-shadow: none; background: transparent; font-size: 15px; color: var(--text3); }
+.seg { flex: 1; display: flex; gap: 6px; padding: 11px 6px; overflow-x: auto; scroll-behavior: smooth; }
+.seg::-webkit-scrollbar { display: none; }
+.seg-item{flex:0 0 auto;padding:7px 14px;border-radius:20px;font-size:12.5px;color:var(--text2);background:#FBF4E6;cursor:pointer;transition:.15s;}
+.seg-item.active{background:var(--blue);color:#fff;font-weight:500;}
+.seg-panel{display:none;animation:fade .2s ease;}
+.seg-panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.kv{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--line);font-size:13.5px;}
+.kv:last-child{border-bottom:none;}
+.kv span{color:var(--text2);}
+.kv b{font-weight:600;}
+.kv b.ok{color:var(--green);}
+.kv b.warn{color:var(--orange);}
+
+.plan-item{padding:14px;border-bottom:1px solid var(--line);}
+.plan-item:last-child{border-bottom:none;}
+.plan-item h4{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.plan-item h4::before{content:'';width:3px;height:13px;border-radius:3px;background:var(--blue);}
+.plan-item p{font-size:12.5px;color:var(--text2);line-height:1.65;margin-top:8px;}
+
+.scroll-table { overflow-x: auto; border-radius: 12px; background: #fff; border: 1px solid #F1E8DB; }
+.scroll-table::-webkit-scrollbar { display: none; }
+.monitor-grid { width: 100%; min-width: 480px; border-collapse: collapse; text-align: center; font-size: 12px; }
+.monitor-grid th { background: #FDF7EC; color: #7C6653; font-weight: 500; padding: 12px 8px; border-bottom: 1px solid #EFE3D2; white-space: nowrap; }
+.monitor-grid td { padding: 12px 8px; border-bottom: 1px solid #F5EBDB; color: var(--text); font-weight: 500; white-space: nowrap; }
+.monitor-grid tr:last-child td { border-bottom: none; }
+.monitor-grid td.checked { background-color: #F3F9EF; }
+.monitor-grid td.checked::after { content: '✓'; color: var(--green); font-weight: 800; font-size: 14px; display: inline-block; transform: scale(1.1); }
+.scroll-hint { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A99madeup; margin-top: 8px; }
+
+.diet-chart-wrap { display: flex; align-items: center; justify-content: space-around; padding: 20px 14px; }
+.pie-chart { width: 110px; height: 110px; border-radius: 50%; background: conic-gradient(#BE7846 0% 50%, #E08A3C 50% 80%, #4C9A67 80% 100%); position: relative; box-shadow: inset 0 0 10px rgba(150,100,55,0.06); }
+.pie-chart::after { content: ''; position: absolute; inset: 25px; background: #fff; border-radius: 50%; }
+.pie-legend { display: flex; flex-direction: column; gap: 12px; }
+.pie-legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); }
+.pie-legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.pie-legend .val { font-weight: 600; color: var(--text); margin-left: auto; width: 40px; text-align: right; }
+
+.recipe-list { display: flex; flex-direction: column; gap: 12px; }
+.recipe-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(150,100,55,.07); padding: 16px; }
+.recipe-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.recipe-header b { font-size: 15px; }
+.recipe-header span { color: var(--blue); font-weight: 600; font-size: 14px; }
+.recipe-body { display: flex; flex-direction: column; gap: 10px; }
+.meal-row { display: flex; font-size: 13px; line-height: 1.5; }
+.meal-row b { width: 40px; flex: 0 0 auto; color: var(--text2); font-weight: 500; }
+.meal-row span { color: var(--text); flex: 1; }
+
+/* ============ 健康记录（列表式布局） ============ */
+.rec-group{margin-top:10px;}
+.rec-group:first-of-type{margin-top:8px;}
+.rg-title{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);margin:0 2px 6px;letter-spacing:.3px;}
+.rg-title::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--blue);}
+.rg-card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(150,100,55,.07);padding:1px 14px;}
+.rec-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.rec-row:last-child{border-bottom:none;}
+.rec-row:active{background:#FDF7EC;}
+.rr-ico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 auto;}
+.rr-main{flex:1;min-width:0;}
+.rr-main b{display:block;font-size:13.5px;font-weight:500;color:var(--text);}
+.rr-main em{display:block;font-style:normal;font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rr-add{width:26px;height:26px;border-radius:50%;background:var(--blue-l);color:var(--blue);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.filter-wrap { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.nav-arrow { width: 28px; height: 28px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--text2); cursor: pointer; box-shadow: 0 2px 6px rgba(20,40,80,.06); flex: 0 0 auto; user-select: none; }
+.nav-arrow:active { background: #F1E8DB; }
+.filter-scroll { display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth; flex: 1; padding: 2px 0; }
+.filter-scroll::-webkit-scrollbar { display: none; }
+.f-btn { flex: 0 0 auto; padding: 6px 14px; border-radius: 20px; background: #fff; font-size: 12.5px; color: var(--text2); box-shadow: 0 1px 4px rgba(20,40,80,.04); cursor: pointer; transition: .15s; white-space: nowrap; }
+.f-btn.active { background: var(--blue); color: #fff; font-weight: 500; }
+.rec-item{display:flex;align-items:center;gap:11px;padding:14px 0;border-bottom:1px solid var(--line);}
+.rec-item:last-child{border-bottom:none;}
+.rec-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;}
+.rec-main{flex:1;min-width:0;}
+.rec-main b{display:block;font-size:14px;font-weight:500;margin-bottom:4px;}
+.rec-main em{display:block;font-style:normal;font-size:12px;color:var(--text3);}
+
+/* ============ 消息页 ============ */
+.conv{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 12px rgba(150,100,55,.07);cursor:pointer;}
+.conv-av{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600;flex:0 0 auto;}
+.conv-main{flex:1;min-width:0;}
+.conv-top{display:flex;align-items:center;justify-content:space-between;}
+.conv-top b{font-size:14px;font-weight:600;}
+.conv-top span{font-size:11px;color:var(--text3);}
+.conv-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+.conv-bottom em{font-style:normal;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width: 240px;}
+.badge{background:var(--red);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px;font-style:normal;}
+
+/* ============ 聊天界面优化 ============ */
+#page-chat{overflow:hidden;}
+#page-chat.active{display:flex;flex-direction:column;}
+.chat-body{flex:1;overflow-y:auto;padding:16px;background:#FBF4E6;}
+
+/* 优化后的顶部提示语胶囊样式 */
+.chat-tip-wrap { text-align: center; margin-bottom: 20px; margin-top: 4px;}
+.chat-tip {
+  display: inline-block;
+  font-size: 11px;
+  color: #9C8874;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 6px 14px;
+  border-radius: 16px;
+  line-height: 1.4;
+  max-width: 85%;
+}
+
+.chat-sys-tip {
+  text-align: center; font-size: 11px; color: var(--text3); margin: 16px 0;
+  background: rgba(120,80,40,0.05); padding: 6px 12px; border-radius: 8px; display: inline-block;
+}
+.sys-tip-wrap { text-align: center; }
+
+.msg { display: flex; gap: 10px; margin-bottom: 16px; align-items: flex-start; }
+.msg.right { flex-direction: row-reverse; }
+
+.m-av { 
+  width: 36px; height: 36px; border-radius: 10px; 
+  display: flex; align-items: center; justify-content: center; 
+  font-size: 14px; font-weight: 600; color: #fff; 
+  flex: 0 0 36px; 
+}
+
+.bubble { 
+  max-width: calc(100% - 60px); 
+  background: #fff; border-radius: 4px 14px 14px 14px; 
+  padding: 11px 13px; font-size: 13.5px; line-height: 1.6; 
+  box-shadow: 0 2px 10px rgba(150,100,55,.07); word-break: break-all; 
+}
+.msg.right .bubble { background: var(--blue); color: #fff; border-radius: 14px 4px 14px 14px; }
+
+/* 聊天输入框扩展 */
+.chat-input-wrap { background: #fff; border-top: 1px solid var(--line); flex: 0 0 auto; }
+.chat-tools { display:flex; gap:16px; padding: 10px 14px 0; font-size: 20px; color: var(--text2); }
+.chat-tools span { cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.chat-input{display:flex;align-items:center;gap:9px;padding:10px 14px 16px;}
+.chat-input input{flex:1;border:none;outline:none;background:#FBF4E6;border-radius:20px;padding:11px 15px;font-size:13px;font-family:inherit;}
+.chat-input button{width:60px;height:38px;border:none;border-radius:19px;background:var(--blue);color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+
+/* ============ 医生服务号消息 ============ */
+.doctor-msg-card { background: #fff; border-radius: 16px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(150,100,55,.07); }
+.dm-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.dm-title { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.dm-time { font-size: 11.5px; color: var(--text3); }
+.dm-body { padding: 16px; }
+.dm-text { font-size: 13.5px; color: var(--text); line-height: 1.6; margin-bottom: 12px; }
+.dm-link { font-size: 13px; color: var(--blue); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+
+/* ============ 系统通知列表 ============ */
+.sys-item { display: flex; gap: 12px; background: #fff; padding: 16px; border-radius: 16px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(150,100,55,.07); }
+.sys-icon { width: 36px; height: 36px; border-radius: 10px; background: #FCEDDF; color: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 16px; flex: 0 0 auto; }
+.sys-main { flex: 1; }
+.sys-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.sys-desc { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+
+/* ============ 我的 ============ */
+.me-hero{background:linear-gradient(150deg,#D3925C,#B96F3E);padding:22px 20px 30px;display:flex;align-items:center;gap:15px;color:#fff;border-radius:0 0 26px 26px;}
+.me-hero .avatar-lg{width:58px;height:58px;border-radius:20px;font-size:21px;}
+.me-hero h2{font-size:18px;font-weight:600;}
+.me-hero p{font-size:12px;opacity:.86;margin-top:6px;}
+.cell{display:flex;align-items:center;gap:11px;padding:15px 14px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;}
+.cell:last-child{border-bottom:none;}
+.cell .c-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;}
+.cell span.c-name{flex:1;}
+
+/* ============ 健康档案 (可编辑) ============ */
+.edit-btn { color: var(--blue); font-size: 14px; cursor: pointer; display: none; }
+.kv input { border: none; background: transparent; text-align: right; font-size: 13.5px; font-weight: 600; color: var(--text); outline: none; width: 60%; }
+.kv input:disabled { color: var(--text); -webkit-text-fill-color: var(--text); }
+.kv.editing input { border-bottom: 1px solid var(--blue); color: var(--blue); }
+
+/* ============ 筛查评估 ============ */
+.screen-card {
+  background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(150,100,55,.07);
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+}
+.screen-info h4 { font-size: 14.5px; font-weight: 600; margin-bottom: 6px; }
+.screen-info p { font-size: 12px; color: var(--text3); }
+.screen-btn { background: var(--blue-l); color: var(--blue); font-size: 12.5px; padding: 6px 12px; border-radius: 20px; font-weight: 500; }
+
+/* ============ 弹层 (通用) ============ */
+.mask{position:absolute;inset:0;background:rgba(70,46,20,.45);z-index:50;opacity:0;pointer-events:none;transition:.22s;}
+.mask.show{opacity:1;pointer-events:auto;}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:51;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.9,.4,1);max-height:80%;display:flex;flex-direction:column;padding-bottom:8px;}
+.sheet.show{transform:translateY(0);}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px 12px;flex:0 0 auto;border-bottom:1px solid var(--line);}
+.sheet-head h3{font-size:16px;font-weight:600;}
+.sheet-head span{color:var(--text3);font-size:17px;cursor:pointer;padding:0 4px;}
+.sheet-body{overflow-y:auto;padding:4px 18px 6px;flex:1;}
+.f-row{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);}
+.f-row label{width:82px;flex:0 0 auto;font-size:13.5px;color:var(--text2);}
+.f-row input,.f-row select{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;color:var(--text);background:transparent;text-align:right;}
+.f-row input[readonly]{color:var(--text3);}
+.f-row .unit{font-size:12.5px;color:var(--text3);margin-left:6px;width:52px;text-align:left;}
+.f-tip{font-size:11.5px;color:var(--text3);line-height:1.6;margin-top:12px;background:#FBF4E7;border-radius:10px;padding:10px 12px;}
+.food-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text3);margin-top:14px;padding:0 2px;}
+.food-row{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px dashed #EFE5D6;}
+.food-name{flex:1;font-size:13.5px;min-width:0;}
+.food-row input{width:52px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:5px 0;font-size:12.5px;font-family:inherit;outline:none;}
+.food-row .u{font-size:11.5px;color:var(--text3);}
+.food-kcal{width:62px;text-align:right;font-size:12px;color:var(--blue);font-weight:600;}
+.swap{width:26px;height:26px;border-radius:8px;border:none;background:var(--blue-l);color:var(--blue);font-size:13px;cursor:pointer;flex:0 0 auto;}
+.del{width:26px;height:26px;border-radius:8px;border:none;background:var(--red-l);color:var(--red);font-size:13px;cursor:pointer;flex:0 0 auto;line-height:1;font-weight:600;}
+.food-total{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:14px 0 4px;font-size:13px;color:var(--text2);}
+.food-total b{font-size:18px;color:var(--blue);font-weight:600;}
+.ghost-btn{width:100%;margin-top:12px;padding:11px;border-radius:12px;border:1px dashed #DDC3A2;background:#FEF9EF;color:var(--blue);font-size:13px;font-family:inherit;cursor:pointer;}
+.sheet-actions{display:flex;gap:11px;padding:14px 18px 20px;flex:0 0 auto;}
+.sheet-actions button{flex:1;height:46px;border:none;border-radius:14px;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;}
+.btn-ghost{background:#F6EEE1;color:var(--text2);}
+.btn-primary{background:linear-gradient(135deg,#CF8C55,#B96F3E);color:#fff;box-shadow:0 8px 18px -8px rgba(185,111,62,.55);}
+
+.food-modal { position: absolute; inset: 0; background: #FBF4E6; z-index: 60; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.3s cubic-bezier(.32,.9,.4,1); }
+.food-modal.show { transform: translateY(0); }
+.fm-body { flex: 1; overflow-y: auto; padding: 10px 16px 30px; }
+.db-cat { font-size: 13px; font-weight: 600; color: var(--text2); margin: 16px 0 8px; padding-left: 4px;}
+.db-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 16px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; box-shadow: 0 1px 4px rgba(20,40,80,.04); cursor: pointer; transition: .15s;}
+.db-item:active { background: #FBEFDD; }
+.db-item span { font-size: 12px; color: var(--text3); }
+
+/* ============ Toast ============ */
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);background:rgba(58,38,18,.9);color:#fff;font-size:13px;padding:11px 20px;border-radius:12px;z-index:99;opacity:0;pointer-events:none;transition:.22s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
+/* ============ 单选 ============ */
+.opt{display:flex;align-items:center;gap:9px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:9px;font-size:13.5px;cursor:pointer;transition:.15s;}
+.opt::before{content:'';width:16px;height:16px;border-radius:50%;border:1.5px solid #DCCCB6;flex:0 0 auto;transition:.15s;}
+.opt.active{border-color:var(--blue);background:#FEF8EE;color:var(--blue);font-weight:500;}
+.opt.active::before{border:5px solid var(--blue);}
+
+/* ============ 常用语面板 ============ */
+.chat-input-wrap{position:relative;}
+.phrase-panel{position:absolute;left:14px;right:14px;bottom:76px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(15,35,70,.16);padding:12px;z-index:40;display:none;}
+.phrase-panel.show{display:block;}
+.phrase-list{display:flex;flex-wrap:wrap;gap:8px;}
+.phrase-list span{font-size:12.5px;color:var(--text2);background:#FBF4E6;border-radius:18px;padding:7px 13px;cursor:pointer;}
+.phrase-list span:active{background:var(--blue-l);color:var(--blue);}
+
+/* ============ 报告详情 ============ */
+.rp-doc{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(150,100,55,.07);overflow:hidden;}
+.rp-doc-head{padding:18px 16px;border-bottom:1px dashed var(--line);}
+.rp-doc-head h3{font-size:16px;font-weight:700;}
+.rp-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--text3);margin-top:8px;}
+.rp-preview{margin:14px 16px;background:#FDF7EC;border:1px solid var(--line);border-radius:12px;padding:16px;}
+.rp-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+.rp-row:last-child{border-bottom:none;}
+.rp-row .k{color:var(--text2);}
+.rp-row .v{font-weight:600;}
+.rp-concl{margin:0 16px 16px;padding:13px 14px;border-radius:12px;background:var(--green-l);color:var(--green);font-size:13px;display:flex;align-items:center;gap:8px;}
+.rp-concl.warn{background:var(--orange-l);color:var(--orange);}
+.rp-note{font-size:11.5px;color:var(--text3);line-height:1.6;margin-top:14px;background:#FBF4E7;border-radius:10px;padding:10px 12px;}
+.rp-find{font-size:13px;color:var(--text2);line-height:1.8;}
+.rp-find b{color:var(--text);}
+
+/* ============ Tabbar ============ */
+.tabbar{flex:0 0 auto;height:66px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;padding-bottom:6px;z-index:30;}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#A99787;font-size:10.5px;cursor:pointer;transition:.15s;}
+.tab-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.tab-item.active{color:var(--blue);}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="sb-r">
+      <div class="sb-bar"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></div>
+      <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="#3B2A1D" stroke-width="2" stroke-linecap="round">
+        <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/>
+        <circle cx="12" cy="20" r="1.2" fill="#3B2A1D" stroke="none"/>
+      </svg>
+      <div class="sb-bat"><i></i></div>
+    </div>
+  </div>
+
+  <div class="app">
+
+    <!-- ==================== 首页 ==================== -->
+    <section class="page active" id="page-home">
+      <div class="home-hero">
+        <div class="hero-row">
+          <div>
+            <div class="greet">上午好，张伟</div>
+          </div>
+          <div class="avatar-lg">张</div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- 今日任务 -->
+        <div class="sec-head" style="margin-top:10px;"><h3>今日任务</h3><span class="more" onclick="go('followup')">全部 ›</span></div>
+        <div class="card list-card">
+          <div class="todo-item" id="todoGlucose" onclick="goTab('record'); setTimeout(()=>openSheet('glucose'), 300)">
+            <span class="todo-ico" style="background:var(--blue-l);color:var(--blue)">血</span>
+            <div class="todo-main"><b>空腹血糖监测</b><em>07:00 - 09:00 建议测量</em></div>
+            <span class="tag tag-blue" id="todoGlucoseTag">待完成</span>
+          </div>
+          <div class="todo-item" onclick="goTab('record'); setTimeout(()=>openSheet('drug'), 300)">
+            <span class="todo-ico" style="background:var(--green-l);color:var(--green)">药</span>
+            <div class="todo-main"><b>早餐后用药记录</b><em>二甲双胍片 0.5g</em></div>
+            <span class="tag tag-green">已完成</span>
+          </div>
+          <div class="todo-item" id="todoSurvey" onclick="openScreenForm('糖尿病并发症评估问卷')">
+            <span class="todo-ico" style="background:var(--orange-l);color:var(--orange)">随</span>
+            <div class="todo-main"><b>糖尿病并发症评估问卷</b><em>李建华 · 11-13 到期</em></div>
+            <span class="tag tag-orange" id="todoSurveyTag">待填写</span>
+          </div>
+        </div>
+
+        <!-- 快捷功能 -->
+        <div class="sec-head"><h3>快捷功能</h3></div>
+        <div class="quick-grid">
+          <div class="quick-item" onclick="goTab('record')"><div class="qi-ico" style="background:var(--blue-l);color:var(--blue)">＋</div><span>健康记录</span></div>
+          <div class="quick-item" onclick="go('myCourses')"><div class="qi-ico" style="background:var(--green-l);color:var(--green)">课</div><span>我的课程</span></div>
+          <div class="quick-item" onclick="go('followup')"><div class="qi-ico" style="background:var(--orange-l);color:var(--orange)">随</div><span>随访管理</span></div>
+          <div class="quick-item" onclick="go('screen')"><div class="qi-ico" style="background:#F8ECEF;color:#9D6A78">筛</div><span>筛查评估</span></div>
+        </div>
+
+        <!-- 为您推荐 -->
+        <div class="sec-head"><h3>为您推荐</h3><span class="more" onclick="go('learn')">更多 ›</span></div>
+        <div class="course" onclick="go('learn')">
+          <div class="course-img" style="background:linear-gradient(135deg,#C08A5E,#E6C09B)">知识库</div>
+          <div class="course-main"><b>慢病/肿瘤知识库</b><em>涵盖饮食、运动、生活方式海量专业内容</em></div>
+        </div>
+        <div class="course" onclick="goCourse('糖尿病自我管理第一课')">
+          <div class="course-img" style="background:linear-gradient(135deg,#4C9A67,#8CC39B)">处方</div>
+          <div class="course-main"><b>糖尿病自我管理第一课</b><em id="homeCourseMeta">医生下发 · 学习进度 1/3</em></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 健康记录 ==================== -->
+    <section class="page" id="page-record">
+      <div class="nav"><div class="nav-title">健康记录</div></div>
+      <div class="page-body" style="padding-top:12px;">
+        <div class="rec-group">
+          <div class="rg-title">代谢指标</div>
+          <div class="rg-card">
+            <div class="rec-row" onclick="openSheet('glucose')">
+              <span class="rr-ico" style="background:var(--blue-l);color:var(--blue)">糖</span>
+              <div class="rr-main"><b>血糖记录</b><em>空腹 / 餐后 / 睡前 · mmol/L</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+            <div class="rec-row" onclick="openSheet('hba1c')">
+              <span class="rr-ico" style="background:#F8ECEF;color:#9D6A78">化</span>
+              <div class="rr-main"><b>糖化血红蛋白</b><em>建议每 3 个月复查 · %</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+            <div class="rec-row" onclick="openSheet('bmi')">
+              <span class="rr-ico" style="background:var(--green-l);color:var(--green)">型</span>
+              <div class="rr-main"><b>BMI 记录</b><em>身高体重自动计算 · kg/m²</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rec-group">
+          <div class="rg-title">体征监测</div>
+          <div class="rg-card">
+            <div class="rec-row" onclick="openSheet('bp')">
+              <span class="rr-ico" style="background:var(--red-l);color:var(--red)">压</span>
+              <div class="rr-main"><b>血压 / 心率</b><em>收缩压 / 舒张压 / 心率 · mmHg</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+            <div class="rec-row" onclick="openSheet('spo2')">
+              <span class="rr-ico" style="background:#FBF1DC;color:#A87F3B">氧</span>
+              <div class="rr-main"><b>血氧饱和度</b><em>静息状态测量 · %</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rec-group">
+          <div class="rg-title">生活方式与用药</div>
+          <div class="rg-card">
+            <div class="rec-row" onclick="openSheet('diet')">
+              <span class="rr-ico" style="background:var(--orange-l);color:var(--orange)">食</span>
+              <div class="rr-main"><b>饮食记录</b><em>食材库选取 · 自动核算热量</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+            <div class="rec-row" onclick="openSheet('sport')">
+              <span class="rr-ico" style="background:#EDF6EC;color:#4C9A67">动</span>
+              <div class="rr-main"><b>运动记录</b><em>项目 / 时长 · 自动估算消耗</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+            <div class="rec-row" onclick="openSheet('drug')">
+              <span class="rr-ico" style="background:#FBF0DF;color:#B27B45">药</span>
+              <div class="rr-main"><b>用药记录</b><em>降糖 / 降压 / 降脂药 · 剂量</em></div>
+              <span class="rr-add">＋</span>
+            </div>
+          </div>
+        </div>
+        <div class="sec-head" style="margin-top:16px;"><h3>历史记录</h3></div>
+        <div class="filter-wrap">
+          <div class="nav-arrow" onclick="prevFilter()">‹</div>
+          <div class="filter-scroll" id="filterScroll"></div>
+          <div class="nav-arrow" onclick="nextFilter()">›</div>
+        </div>
+        <div class="card list-card" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 健康管理处方 ==================== -->
+    <section class="page" id="page-rx">
+      <div class="nav"><div class="nav-title">健康管理处方</div></div>
+      <div class="page-body">
+        <div class="rx-hero" onclick="go('rxDetail')">
+          <div class="rx-hero-top"><span class="rx-badge">执行中</span><span>RX20261001</span></div>
+          <h2>糖尿病综合管理处方</h2>
+          <p>开具医生：李建华 · 内分泌科</p>
+          <p>处方周期：2026-10-01 至 2026-12-31</p>
+          <div class="rx-progress"><div class="rx-progress-bar"><i style="width:68%"></i></div><span>执行进度 68% · 点击查看详情</span></div>
+        </div>
+        <div class="rx-mini"><div><strong>14</strong><span>监测任务</span></div><div><strong>9</strong><span>已完成</span></div><div><strong>5</strong><span>待执行</span></div></div>
+        <div class="sec-head" style="margin-top:30px;"><h3>历史处方</h3></div>
+        <div class="card list-card">
+          <div class="todo-item" onclick="go('rxDetail')">
+            <span class="todo-ico" style="background:#F6EEE1;color:var(--text3)">方</span>
+            <div class="todo-main"><b>糖尿病综合管理处方</b><em>2026-07-01 ~ 2026-09-30</em></div>
+            <span class="tag tag-blue">已结束</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 处方详情 ==================== -->
+    <section class="page" id="page-rxDetail">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title">处方详情</div>
+        <div class="nav-right">⋯</div>
+      </div>
+      <div class="seg-wrap">
+        <div class="nav-arrow" onclick="scrollRxSeg(-1)">‹</div>
+        <div class="seg" id="rxSeg">
+          <div class="seg-item active" data-k="goal">控制目标</div>
+          <div class="seg-item" data-k="monitor">监测方案</div>
+          <div class="seg-item" data-k="diet">饮食治疗</div>
+          <div class="seg-item" data-k="sport">运动治疗</div>
+          <div class="seg-item" data-k="edu">健康宣教</div>
+        </div>
+        <div class="nav-arrow" onclick="scrollRxSeg(1)">›</div>
+      </div>
+
+      <div class="page-body">
+        <div class="seg-panel active" id="seg-goal">
+          <div class="card">
+            <div class="kv"><span>空腹血糖</span><b class="ok">4.4 – 7.0 mmol/L</b></div>
+            <div class="kv"><span>餐后 2 小时血糖</span><b class="ok">&lt; 10.0 mmol/L</b></div>
+            <div class="kv"><span>糖化血红蛋白</span><b class="ok">&lt; 7.0 %</b></div>
+            <div class="kv"><span>血压</span><b class="warn">&lt; 130 / 80 mmHg</b></div>
+            <div class="kv"><span>BMI</span><b class="ok">18.5 – 23.9 kg/m²</b></div>
+            <div class="kv"><span>低密度脂蛋白</span><b class="warn">&lt; 2.6 mmol/L</b></div>
+          </div>
+          <div class="f-tip">目标范围由系统依据《中国2型糖尿病防治指南》结合您的年龄、并发症情况智能生成，医护可在线调整。</div>
+        </div>
+
+        <div class="seg-panel" id="seg-monitor">
+          <div class="sec-head" style="margin-top:10px; margin-bottom:8px;"><h3>血糖监测方案</h3></div>
+          <div class="card scroll-table">
+            <table class="monitor-grid">
+              <thead><tr><th>日期</th><th>凌晨</th><th>早餐前</th><th>早餐后</th><th>午餐前</th><th>午餐后</th><th>晚餐前</th><th>晚餐后</th><th>睡前</th></tr></thead>
+              <tbody>
+                <tr><td>周一</td><td></td><td></td><td class="checked"></td><td></td><td></td><td></td><td class="checked"></td><td></td></tr>
+                <tr><td>周二</td><td></td><td></td><td class="checked"></td><td></td><td></td><td></td><td></td><td class="checked"></td></tr>
+                <tr><td>周三</td><td></td><td></td><td></td><td></td><td class="checked"></td><td></td><td></td><td></td></tr>
+                <tr><td>周四</td><td></td><td></td><td class="checked"></td><td></td><td></td><td></td><td></td><td class="checked"></td></tr>
+                <tr><td>周五</td><td></td><td></td><td></td><td></td><td></td><td class="checked"></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="scroll-hint"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>左右滑动查看完整表格</div>
+          
+          <div class="sec-head" style="margin-top:16px; margin-bottom:8px;"><h3>血压监测方案</h3></div>
+          <div class="card scroll-table">
+            <table class="monitor-grid" style="min-width: 100%;">
+              <thead><tr><th>日期</th><th>早晨 (07:30)</th><th>晚上 (21:00)</th></tr></thead>
+              <tbody>
+                <tr><td>周一</td><td class="checked"></td><td class="checked"></td></tr>
+                <tr><td>周二</td><td class="checked"></td><td class="checked"></td></tr>
+                <tr><td>周三</td><td class="checked"></td><td class="checked"></td></tr>
+                <tr><td>周四</td><td class="checked"></td><td class="checked"></td></tr>
+                <tr><td>周五</td><td class="checked"></td><td class="checked"></td></tr>
+                <tr><td>周六</td><td class="checked"></td><td class="checked"></td></tr>
+                <tr><td>周日</td><td class="checked"></td><td class="checked"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="f-tip">小贴士：测量血糖前请洗净双手并擦干，采血部位轮换使用，避免用力挤压手指。</div>
+        </div>
+
+        <div class="seg-panel" id="seg-diet">
+          <div class="card" style="padding-bottom: 14px;">
+            <div class="kv" style="border-bottom: none; padding-bottom: 0;"><span>每日推荐热量</span><b>1600 kcal</b></div>
+            <div class="kv" style="border-bottom: none; padding-top: 8px;"><span>限盐 / 烹调油</span><b class="ok">&lt; 5g / &lt; 25g</b></div>
+            <div class="diet-chart-wrap">
+              <div class="pie-chart"></div>
+              <div class="pie-legend">
+                <div><span class="dot" style="background:#BE7846"></span>碳水化合物<span class="val">50%</span></div>
+                <div><span class="dot" style="background:#E08A3C"></span>脂肪<span class="val">30%</span></div>
+                <div><span class="dot" style="background:#4C9A67"></span>蛋白质<span class="val">20%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="sec-head"><h3>一周推荐食谱</h3></div>
+          <div class="recipe-list" id="recipeList"></div>
+        </div>
+
+        <div class="seg-panel" id="seg-sport">
+          <div class="card">
+            <div class="kv"><span>运动方式</span><b>快走 / 太极拳</b></div>
+            <div class="kv"><span>运动强度</span><b>中等强度</b></div>
+            <div class="kv"><span>运动频率</span><b>每周 5 次</b></div>
+            <div class="kv"><span>单次时长</span><b>30 分钟</b></div>
+            <div class="kv"><span>最佳时段</span><b>餐后 1 小时</b></div>
+          </div>
+          <div class="f-tip">运动贴士：随身携带糖果，出现心慌、出冷汗等低血糖症状时立即停止运动并补充糖分。</div>
+        </div>
+
+        <div class="seg-panel" id="seg-edu">
+          <div class="card list-card">
+            <div class="todo-item" onclick="goCourse('认识糖尿病')">
+              <span class="todo-ico" style="background:var(--green-l);color:var(--green)">1</span>
+              <div class="todo-main"><b>认识糖尿病</b><em>已完成 · 8 分钟</em></div>
+              <span class="tag tag-green">已学</span>
+            </div>
+            <div class="todo-item" onclick="goCourse('血糖自我监测方法')">
+              <span class="todo-ico" style="background:var(--green-l);color:var(--green)">2</span>
+              <div class="todo-main"><b>血糖自我监测方法</b><em>已完成 · 10 分钟</em></div>
+              <span class="tag tag-green">已学</span>
+            </div>
+            <div class="todo-item" onclick="goCourse('低血糖的识别与处理')">
+              <span class="todo-ico" style="background:var(--orange-l);color:var(--orange)">3</span>
+              <div class="todo-main"><b>低血糖的识别与处理</b><em>未学习 · 6 分钟</em></div>
+              <span class="tag tag-orange">去学习</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 知识学习主页 ==================== -->
+    <section class="page" id="page-learn">
+      <div class="nav"><div class="nav-back" onclick="back()">‹</div><div class="nav-title">知识学习</div><div class="nav-right"></div></div>
+      <div class="page-body">
+        <div class="learn-section" style="margin-top:10px;">
+          <h3>智能推荐 <span onclick="toast('查看更多推荐')">查看更多 ›</span></h3>
+          <div class="course" onclick="goCourse('糖尿病患者的一日三餐怎么吃')">
+            <div class="course-img" style="background:linear-gradient(135deg,#D3925C,#E9BD8C)">饮食</div>
+            <div class="course-main"><b>糖尿病患者的一日三餐怎么吃</b><em>饮食 · 图文 · 8分钟</em></div>
+          </div>
+          <div class="course" onclick="goCourse('饭后这样走一走，血糖更平稳')">
+            <div class="course-img" style="background:linear-gradient(135deg,#4C9A67,#8CC39B)">运动</div>
+            <div class="course-main"><b>饭后这样走一走，血糖更平稳</b><em>运动 · 视频 · 6分钟</em></div>
+          </div>
+          <div class="course" onclick="goCourse('降糖药怎么吃才科学')">
+            <div class="course-img" style="background:linear-gradient(135deg,#E08A3C,#EFB877)">用药</div>
+            <div class="course-main"><b>降糖药怎么吃才科学</b><em>用药 · 图文 · 10分钟</em></div>
+          </div>
+        </div>
+
+        <div class="learn-section">
+          <h3>知识库 <span onclick="toast('进入完整知识库')">查看更多 ›</span></h3>
+          <div class="kb-grid">
+            <div class="kb-item" onclick="toast('查看饮食知识库')">
+              <div class="kb-icon" style="background:var(--blue-l);color:var(--blue)">食</div>
+              <div class="kb-info"><b>饮食知识</b><em>50+ 篇</em></div>
+            </div>
+            <div class="kb-item" onclick="toast('查看运动知识库')">
+              <div class="kb-icon" style="background:var(--green-l);color:var(--green)">动</div>
+              <div class="kb-info"><b>运动知识</b><em>30+ 篇</em></div>
+            </div>
+            <div class="kb-item" onclick="toast('查看用药知识库')">
+              <div class="kb-icon" style="background:var(--orange-l);color:var(--orange)">药</div>
+              <div class="kb-info"><b>用药知识</b><em>40+ 篇</em></div>
+            </div>
+            <div class="kb-item" onclick="toast('查看肿瘤知识库')">
+              <div class="kb-icon" style="background:var(--purple-l);color:var(--purple)">瘤</div>
+              <div class="kb-info"><b>肿瘤专区</b><em>60+ 篇</em></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="learn-section">
+          <h3>全部课程</h3>
+          <div class="cat-tabs" id="learnCatTabs">
+            <div class="cat-tab active" onclick="switchLearnTab(this, 'all')">全部</div>
+            <div class="cat-tab" onclick="switchLearnTab(this, 'dm')">糖尿病</div>
+            <div class="cat-tab" onclick="switchLearnTab(this, 'bp')">高血压</div>
+            <div class="cat-tab" onclick="switchLearnTab(this, 'copd')">慢阻肺</div>
+            <div class="cat-tab" onclick="switchLearnTab(this, 'cancer')">肿瘤</div>
+          </div>
+          
+          <div id="learnCourseList">
+            <div class="course" onclick="goCourse('糖尿病患者的一日三餐怎么吃')">
+              <div class="course-img" style="background:linear-gradient(135deg,#D3925C,#E9BD8C)">饮食</div>
+              <div class="course-main"><b>糖尿病患者的一日三餐怎么吃</b><em>饮食 · 图文 · 8分钟</em></div>
+            </div>
+            <div class="course" onclick="goCourse('饭后这样走一走，血糖更平稳')">
+              <div class="course-img" style="background:linear-gradient(135deg,#4C9A67,#8CC39B)">运动</div>
+              <div class="course-main"><b>饭后这样走一走，血糖更平稳</b><em>运动 · 视频 · 6分钟</em></div>
+            </div>
+            <div class="course" onclick="goCourse('降糖药怎么吃才科学')">
+              <div class="course-img" style="background:linear-gradient(135deg,#E08A3C,#EFB877)">用药</div>
+              <div class="course-main"><b>降糖药怎么吃才科学</b><em>用药 · 图文 · 10分钟</em></div>
+            </div>
+            <div class="course" onclick="goCourse('高血压患者的低盐饮食')">
+              <div class="course-img" style="background:linear-gradient(135deg,#D9584F,#E9948C)">饮食</div>
+              <div class="course-main"><b>高血压患者的低盐饮食</b><em>高血压 · 图文 · 7分钟</em></div>
+            </div>
+            <div class="course" onclick="goCourse('慢阻肺居家呼吸康复训练')">
+              <div class="course-img" style="background:linear-gradient(135deg,#9D6A78,#BD93A0)">康复</div>
+              <div class="course-main"><b>慢阻肺居家呼吸康复训练</b><em>慢阻肺 · 视频 · 12分钟</em></div>
+            </div>
+            <div class="course" onclick="goCourse('肿瘤患者化疗期间的营养支持')">
+              <div class="course-img" style="background:linear-gradient(135deg,#B08434,#D8B676)">营养</div>
+              <div class="course-main"><b>肿瘤患者化疗期间的营养支持</b><em>肿瘤 · 图文 · 15分钟</em></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 我的课程列表页 ==================== -->
+    <section class="page" id="page-myCourses">
+      <div class="nav"><div class="nav-back" onclick="back()">‹</div><div class="nav-title">我的课程</div><div class="nav-right"></div></div>
+      <div class="page-body">
+        <div class="my-course-list-card" onclick="goCourse('糖尿病自我管理第一课')">
+          <div class="mcl-top"><span>李建华 · 内分泌科 下发</span><span>2026-10-01</span></div>
+          <div class="mcl-title">糖尿病自我管理第一课</div>
+          <div class="mcl-progress">
+            <div class="mcl-bar"><i style="width: 33%"></i></div>
+            <span class="mcl-text">进度 33%</span>
+          </div>
+        </div>
+        <div class="my-course-list-card" onclick="goCourse('高血压日常监测与用药指南')">
+          <div class="mcl-top"><span>陈明 · 全科 下发</span><span>2026-10-05</span></div>
+          <div class="mcl-title">高血压日常监测与用药指南</div>
+          <div class="mcl-progress">
+            <div class="mcl-bar"><i style="width: 0%"></i></div>
+            <span class="mcl-text" style="color:var(--text3)">未开始</span>
+          </div>
+        </div>
+        <div class="my-course-list-card" onclick="goCourse('糖尿病足的家庭护理')">
+          <div class="mcl-top"><span>王丽 · 健康管理师 下发</span><span>2026-10-12</span></div>
+          <div class="mcl-title">糖尿病足的家庭护理</div>
+          <div class="mcl-progress">
+            <div class="mcl-bar"><i style="width: 100%"></i></div>
+            <span class="mcl-text" style="color:var(--green)">已完成</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 课程详情页 ==================== -->
+    <section class="page" id="page-courseDetail">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title">课程详情</div>
+        <div class="nav-right"></div>
+      </div>
+      <div class="course-hero">
+        <div class="play-btn"></div>
+      </div>
+      <div class="course-detail-body">
+        <div class="cd-title" id="cdTitle">糖尿病自我管理第一课</div>
+        <div class="cd-meta">
+          <span>饮食/监测</span>
+          <span>图文 / 视频</span>
+          <span>共 3 个章节</span>
+        </div>
+        
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:10px;">课程目录</h4>
+        <div class="chapter-list">
+          <div class="chapter-item active" onclick="selectChapter(this)">
+            <div class="ch-left"><span class="ch-num">01</span> 认识糖尿病</div>
+            <span class="tag tag-green">已学</span>
+          </div>
+          <div class="chapter-item" onclick="selectChapter(this)">
+            <div class="ch-left"><span class="ch-num">02</span> 血糖自我监测方法</div>
+            <span class="tag tag-green">已学</span>
+          </div>
+          <div class="chapter-item" onclick="selectChapter(this)">
+            <div class="ch-left"><span class="ch-num">03</span> 低血糖的识别与处理</div>
+            <span class="tag tag-orange">未学</span>
+          </div>
+        </div>
+
+        <div class="cd-content">
+          <p style="margin-top:16px; font-weight:600; color:var(--text);" id="chapterTitle">01 · 认识糖尿病</p>
+          <p>对于糖尿病患者来说，饮食控制是治疗的基础。合理的饮食不仅能够帮助控制血糖，还能提供身体所需的营养，维持健康体重。</p>
+          <p><b>1. 主食定量，粗细搭配</b><br>建议每餐主食摄入量控制在 50-100g（生重），其中全谷物、杂豆类应占主食的 1/3。例如：白米饭中混入糙米、燕麦、黑米等。</p>
+          <p><b>2. 多吃蔬菜，适量吃水果</b><br>蔬菜含有丰富的膳食纤维，有助于平稳血糖。建议每天摄入蔬菜 300-500g，其中深色蔬菜应占一半以上。水果应在两餐之间适量食用，选择低GI（血糖生成指数）的水果如苹果、梨、柚子等。</p>
+        </div>
+
+      </div>
+      <div style="padding: 0 16px 30px;">
+        <button class="btn-primary" style="width:100%;height:48px;border:none;border-radius:14px;font-size:16px;font-weight:500;margin-top:10px;" onclick="markLearned()">标记本章节为已学</button>
+      </div>
+    </section>
+
+    <!-- ==================== 消息 ==================== -->
+    <section class="page" id="page-msg">
+      <div class="nav"><div class="nav-title">消息</div></div>
+      <div class="page-body">
+        <div class="conv" id="assistantConv" style="display:none;" onclick="goChat('assistant')">
+          <div class="conv-av" style="background:linear-gradient(135deg,#9D6A78,#BD93A0)">助</div>
+          <div class="conv-main">
+            <div class="conv-top"><b>健康小助手</b><span id="assistantConvTime">刚刚</span></div>
+            <div class="conv-bottom"><em id="assistantMsgPreview"></em><i class="badge" id="assistantBadge">1</i></div>
+          </div>
+        </div>
+        
+        <!-- 照护团队群 (包含转管移交记录) -->
+        <div class="conv" onclick="goChat('team')">
+          <div class="conv-av" style="background:linear-gradient(135deg,#D3925C,#E9BD8C)">照</div>
+          <div class="conv-main">
+            <div class="conv-top"><b>慢病照护团队群</b><span>10:24</span></div>
+            <div class="conv-bottom"><em>系统消息：已转管移交至肿瘤管理团队，原记录已保留。</em><i class="badge" id="teamBadge">2</i></div>
+          </div>
+        </div>
+        
+        <!-- 医生消息 -->
+        <div class="conv" onclick="openDoctorMsg()">
+          <div class="conv-av" style="background:linear-gradient(135deg,#4C9A67,#8CC39B)">李</div>
+          <div class="conv-main">
+            <div class="conv-top"><b>李建华 · 内分泌科</b><span>昨天</span></div>
+            <div class="conv-bottom"><em>您的处方已更新，请注意查收</em><i class="badge" id="doctorBadge">1</i></div>
+          </div>
+        </div>
+        
+        <!-- 系统通知 -->
+        <div class="conv" onclick="clearUnread('sysBadge'); go('sysMsg')">
+          <div class="conv-av" style="background:linear-gradient(135deg,#DC9A3E,#EEC470)">系</div>
+          <div class="conv-main">
+            <div class="conv-top"><b>系统通知</b><span>11-11</span></div>
+            <div class="conv-bottom"><em>您有一份随访问卷待填写，请及时完成</em><i class="badge" id="sysBadge">1</i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 聊天 (照护团队群) ==================== -->
+    <section class="page" id="page-chat">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title" id="chatTitle">慢病照护团队群</div>
+        <div class="nav-right">⋯</div>
+      </div>
+      
+      <div class="chat-body" id="chatTeamBody">
+        <!-- 优化后的顶部提示 -->
+        <div class="chat-tip-wrap">
+          <div class="chat-tip">您已加入慢病照护团队 128 天，医生和健康管理师随时为您服务</div>
+        </div>
+        
+        <!-- 阶段一：慢病管理 -->
+        <div class="msg">
+          <div class="m-av" style="background:#4C9A67">王</div>
+          <div class="bubble">张叔叔早上好，今天记得测一下空腹血糖哦～</div>
+        </div>
+        <div class="msg">
+          <div class="m-av" style="background:#BE7846">李</div>
+          <div class="bubble">昨天的血压记录我看了，整体控制得不错，继续保持。</div>
+        </div>
+        <div class="msg right">
+          <div class="m-av" style="background:#BE7846">张</div>
+          <div class="bubble">好的，我这就去测。早饭吃燕麦粥可以吗？</div>
+        </div>
+        <div class="msg">
+          <div class="m-av" style="background:#4C9A67">王</div>
+          <div class="bubble">可以的，燕麦粥升糖慢，很适合您。建议再配个水煮蛋，蛋白质更均衡。</div>
+        </div>
+
+        <!-- 转管系统提示 -->
+        <div class="sys-tip-wrap">
+          <div class="chat-sys-tip">
+            【系统消息】转管移交通知：<br>
+            患者已移交至肿瘤管理团队，原慢病团队历史记录已保留。
+          </div>
+        </div>
+
+        <!-- 阶段二：肿瘤管理 (移交后) -->
+        <div class="msg">
+          <div class="m-av" style="background:#DC9A3E">刘</div>
+          <div class="bubble">张叔叔您好，我是肿瘤专科刘护士，今后由我们团队为您提供照护服务。</div>
+        </div>
+        <div class="msg">
+          <div class="m-av" style="background:#9D6A78">张</div>
+          <div class="bubble">您好张医生、刘护士，请问我接下来的化疗需要注意什么？</div>
+        </div>
+        <div class="msg">
+          <div class="m-av" style="background:#9D6A78">张</div>
+          <div class="bubble">化疗期间饮食要清淡，注意补充优质蛋白。如果有恶心呕吐的情况，随时在群里反馈。</div>
+        </div>
+        <div class="msg right">
+          <div class="m-av" style="background:#BE7846">张</div>
+          <div class="bubble">好的，明白了，谢谢医生！</div>
+        </div>
+      </div>
+      
+      <div class="chat-body" id="chatAssistantBody" style="display:none;">
+        <!-- 优化后的助手提示 -->
+        <div class="chat-tip-wrap">
+          <div class="chat-tip">您好，我是您的专属健康小助手，为您解答健康疑惑</div>
+        </div>
+      </div>
+      
+      <div class="chat-input-wrap">
+        <div class="chat-tools">
+          <span onclick="toast('按住说话')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></span>
+          <span onclick="toast('发送图片')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+          <span style="font-size:13px; display:flex; align-items:center; gap:4px;" onclick="togglePhrase()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>常用语</span>
+        </div>
+        <div class="phrase-panel" id="phrasePanel">
+          <div class="phrase-list">
+            <span onclick="pickPhrase('我今天测了血糖')">我今天测了血糖</span>
+            <span onclick="pickPhrase('我想咨询用药')">我想咨询用药</span>
+            <span onclick="pickPhrase('我有点头晕不舒服')">我有点头晕不舒服</span>
+            <span onclick="pickPhrase('报告已经收到')">报告已经收到</span>
+            <span onclick="pickPhrase('谢谢医生')">谢谢医生</span>
+          </div>
+        </div>
+        <div class="chat-input">
+          <input placeholder="请输入内容…" id="chatInput">
+          <button onclick="sendMsg()">发送</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 医生消息 (服务号推送) ==================== -->
+    <section class="page" id="page-doctorMsg">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title">李建华 · 内分泌科</div>
+        <div class="nav-right">⋯</div>
+      </div>
+      <div class="page-body">
+        <div style="text-align:center; font-size:12px; color:var(--text3); margin-bottom:16px;">2026-11-12</div>
+        
+        <div class="doctor-msg-card">
+          <div class="dm-header">
+            <div class="dm-title"><span style="color:var(--blue)">处方更新</span></div>
+            <div class="dm-time">昨天 14:30</div>
+          </div>
+          <div class="dm-body">
+            <div class="dm-text">您好，根据您近期的血糖监测记录，我为您调整了“糖尿病综合管理处方”，重点优化了饮食和运动方案，请及时查看并执行。</div>
+            <div class="dm-link" onclick="go('rxDetail')">
+              查看处方详情 <span class="chev">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="doctor-msg-card">
+          <div class="dm-header">
+            <div class="dm-title"><span style="color:var(--orange)">随访提醒</span></div>
+            <div class="dm-time">11-10 09:00</div>
+          </div>
+          <div class="dm-body">
+            <div class="dm-text">本周五需要完成一次“糖尿病并发症评估问卷”，请注意查收并及时填写。</div>
+            <div class="dm-link" onclick="go('followup')">
+              去填写问卷 <span class="chev">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 系统通知 ==================== -->
+    <section class="page" id="page-sysMsg">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title">系统通知</div>
+        <div class="nav-right"></div>
+      </div>
+      <div class="page-body">
+        <div class="sys-item">
+          <div class="sys-icon">系</div>
+          <div class="sys-main">
+            <div class="sys-title">随访问卷待填写 <span style="font-size:11px; color:var(--text3); font-weight:400;">11-11 08:00</span></div>
+            <div class="sys-desc">您有一份《糖尿病患者生活方式问卷》待填写，请及时在“随访管理”中完成。</div>
+          </div>
+        </div>
+        <div class="sys-item">
+          <div class="sys-icon">系</div>
+          <div class="sys-main">
+            <div class="sys-title">知识库内容更新 <span style="font-size:11px; color:var(--text3); font-weight:400;">11-09 12:00</span></div>
+            <div class="sys-desc">系统为您推荐了新的健康课程：《饭后这样走一走，血糖更平稳》，快去学习吧。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 我的 ==================== -->
+    <section class="page" id="page-me">
+      <div class="me-hero">
+        <div class="avatar-lg">张</div>
+        <div><h2>张伟</h2><p>男 · 58 岁 · 糖尿病 / 高血压</p></div>
+      </div>
+      <div class="page-body">
+        <div class="card">
+          <div class="cell" onclick="go('archive')"><span class="c-ico" style="background:var(--blue-l);color:var(--blue)">档</span><span class="c-name">健康档案</span><span class="chev">›</span></div>
+          <div class="cell" onclick="go('screen')"><span class="c-ico" style="background:#F8ECEF;color:#9D6A78">筛</span><span class="c-name">筛查评估</span><span class="chev">›</span></div>
+          <div class="cell" onclick="go('followup')"><span class="c-ico" style="background:var(--orange-l);color:var(--orange)">随</span><span class="c-name">随访管理</span><span class="chev">›</span></div>
+          <div class="cell" onclick="go('report')"><span class="c-ico" style="background:#FBF1DC;color:#A87F3B">报</span><span class="c-name">报告查看</span><span class="chev">›</span></div>
+        </div>
+        <div class="sec-head"><h3>更多</h3></div>
+        <div class="card">
+          <div class="cell"><span class="c-ico" style="background:#F6EEE1;color:var(--text2)">设</span><span class="c-name">消息提醒设置</span><span class="chev">›</span></div>
+          <div class="cell"><span class="c-ico" style="background:#F6EEE1;color:var(--text2)">关</span><span class="c-name">关于我们</span><span class="chev">›</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 健康档案 (可编辑) ==================== -->
+    <section class="page" id="page-archive">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title">健康档案</div>
+        <div class="nav-right edit-btn" id="editBtn" onclick="toggleEditArchive()">编辑</div>
+      </div>
+      <div class="page-body">
+        <div class="card">
+          <div class="kv"><span>姓名</span><input type="text" value="张伟" disabled></div>
+          <div class="kv"><span>联系电话</span><input type="text" value="138****6621" disabled></div>
+          <div class="kv"><span>家庭住址</span><input type="text" value="屏南县 屏城乡 示例村" disabled></div>
+          <div class="kv"><span>医保类型</span><input type="text" value="城乡居民医保" disabled></div>
+        </div>
+        <div class="sec-head"><h3>健康数据</h3></div>
+        <div class="card">
+          <div class="kv"><span>身高 (cm)</span><input type="number" value="172" disabled></div>
+          <div class="kv"><span>体重 (kg)</span><input type="number" value="71" disabled></div>
+          <div class="kv"><span>血型</span><input type="text" value="A 型 Rh(+ )" disabled></div>
+        </div>
+        <div class="sec-head"><h3>病史资料</h3></div>
+        <div class="card">
+          <div class="kv"><span>过敏史</span><input type="text" value="青霉素过敏" disabled></div>
+          <div class="kv"><span>手术史</span><input type="text" value="无" disabled></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 筛查评估 ==================== -->
+    <section class="page" id="page-screen">
+      <div class="nav"><div class="nav-back" onclick="back()">‹</div><div class="nav-title">筛查评估</div><div class="nav-right"></div></div>
+      <div class="page-body">
+        
+        <div class="sec-head" style="margin-top:0"><h3>医生下发评估表</h3></div>
+        <div id="screenPending"></div>
+
+        <div class="sec-head"><h3>历史评估记录</h3></div>
+        <div id="screenHistory"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 随访管理 ==================== -->
+    <section class="page" id="page-followup">
+      <div class="nav"><div class="nav-back" onclick="back()">‹</div><div class="nav-title">随访管理</div><div class="nav-right"></div></div>
+      <div class="page-body">
+        <div class="sec-head" style="margin-top:0"><h3>待填写随访</h3></div>
+        <div id="followupPending"></div>
+        <div class="sec-head"><h3>历史随访</h3></div>
+        <div id="followupHistory"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 报告查看 ==================== -->
+    <section class="page" id="page-report">
+      <div class="nav"><div class="nav-back" onclick="back()">‹</div><div class="nav-title">报告查看</div><div class="nav-right"></div></div>
+      <div class="page-body">
+        
+        <div class="sec-head" style="margin-top:0"><h3>管理处方</h3></div>
+        <div class="card list-card">
+          <div class="todo-item" onclick="goReport('rx1')">
+            <span class="todo-ico" style="background:var(--blue-l);color:var(--blue)">方</span>
+            <div class="todo-main"><b>糖尿病综合管理处方</b><em>2026-10-01 · 李建华</em></div>
+            <span class="chev">›</span>
+          </div>
+          <div class="todo-item" onclick="goReport('dietRx')">
+            <span class="todo-ico" style="background:var(--orange-l);color:var(--orange)">饮</span>
+            <div class="todo-main"><b>个性化饮食处方报告</b><em>2026-10-01 · 王丽</em></div>
+            <span class="chev">›</span>
+          </div>
+        </div>
+
+        <div class="sec-head"><h3>随访与评估报告</h3></div>
+        <div class="card list-card">
+          <div class="todo-item" onclick="goReport('assess1')">
+            <span class="todo-ico" style="background:var(--purple-l);color:var(--purple)">随</span>
+            <div class="todo-main"><b>生活方式评估报告</b><em>2026-10-12 · 王丽</em></div>
+            <span class="chev">›</span>
+          </div>
+          <div class="todo-item" onclick="goReport('assess2')">
+            <span class="todo-ico" style="background:var(--purple-l);color:var(--purple)">随</span>
+            <div class="todo-main"><b>高血压并发症风险评估报告</b><em>2026-09-28 · 陈明</em></div>
+            <span class="chev">›</span>
+          </div>
+        </div>
+
+        <div class="sec-head"><h3>检验检查报告</h3></div>
+        <div class="card list-card">
+          <div class="todo-item" onclick="goReport('lab1')">
+            <span class="todo-ico" style="background:#FBF1DC;color:#A87F3B">检</span>
+            <div class="todo-main"><b>糖化血红蛋白检验报告</b><em>2026-10-28 · 屏南县医院</em></div>
+            <span class="chev">›</span>
+          </div>
+          <div class="todo-item" onclick="goReport('img1')">
+            <span class="todo-ico" style="background:#FBF1DC;color:#A87F3B">检</span>
+            <div class="todo-main"><b>腹部彩超检查报告</b><em>2026-10-25 · 屏南县医院</em></div>
+            <span class="chev">›</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 报告详情（只读预览） ==================== -->
+    <section class="page" id="page-reportDetail">
+      <div class="nav">
+        <div class="nav-back" onclick="back()">‹</div>
+        <div class="nav-title">报告详情</div>
+        <div class="nav-right"></div>
+      </div>
+      <div class="page-body" id="rpBody"></div>
+    </section>
+
+  </div><!-- /app -->
+
+  <!-- ============ 底部导航 ============ -->
+  <nav class="tabbar">
+    <div class="tab-item active" data-page="home" onclick="goTab('home')"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>首页</span></div>
+    <div class="tab-item" data-page="record" onclick="goTab('record')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>健康记录</span></div>
+    <div class="tab-item" data-page="rx" onclick="goTab('rx')"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>处方</span></div>
+    <div class="tab-item" data-page="msg" onclick="goTab('msg')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H7l-4 3v-11a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg><span>消息</span></div>
+    <div class="tab-item" data-page="me" onclick="goTab('me')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>我的</span></div>
+  </nav>
+
+  <!-- 弹层 (通用) -->
+  <div class="mask" id="mask" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet">
+    <div class="sheet-head"><h3 id="sheetTitle">记录</h3><span onclick="closeSheet()">✕</span></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <div class="food-modal" id="foodModal">
+    <div class="nav"><div class="nav-back" onclick="closeFoodModal()">‹</div><div class="nav-title">选择食材</div><div class="nav-right"></div></div>
+    <div class="fm-body" id="foodModalBody"></div>
+  </div>
+
+  <div class="toast" id="toast">已保存</div>
+
+</div><!-- /phone -->
+
+<script>
+/* ==================== 页面路由 ==================== */
+const TAB_OF = {
+  home:'home', learn:'home', courseDetail:'home', myCourses:'home',
+  record:'record',
+  rx:'rx', rxDetail:'rx',
+  msg:'msg', chat:'msg', doctorMsg:'msg', sysMsg:'msg',
+  me:'me', archive:'me', screen:'me', followup:'me', report:'me', reportDetail:'me'
+};
+let currentPage = 'home';
+const stack = [];
+
+function render(id){
+  const el = document.getElementById('page-' + id);
+  if(!el) return;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  el.scrollTop = 0;
+  currentPage = id;
+  const tab = TAB_OF[id] || id;
+  document.querySelectorAll('.tab-item').forEach(t =>
+    t.classList.toggle('active', t.dataset.page === tab)
+  );
+}
+function go(id){
+  if(id === currentPage) return;
+  stack.push(currentPage);
+  render(id);
+}
+function back(){
+  const prev = stack.pop() || 'home';
+  render(prev);
+}
+function goTab(id){
+  stack.length = 0;
+  render(id);
+}
+
+/* ==================== Toast ==================== */
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1700);
+}
+
+/* ==================== 知识学习逻辑 ==================== */
+function goCourse(title) {
+  document.getElementById('cdTitle').textContent = title;
+  go('courseDetail');
+}
+
+let currentChapterEl = null;
+
+function markLearned() {
+  if (!currentChapterEl) { toast('已标记为已学，进度已同步'); return; }
+  const tag = currentChapterEl.querySelector('.tag');
+  if (tag && !tag.classList.contains('tag-green')) {
+    tag.textContent = '已学';
+    tag.className = 'tag tag-green';
+    syncCourseProgress();
+  }
+  toast('已标记为已学，进度已同步');
+}
+
+function syncCourseProgress() {
+  const items = [...document.querySelectorAll('.chapter-item')];
+  const done = items.filter(i => {
+    const t = i.querySelector('.tag');
+    return t && t.classList.contains('tag-green');
+  }).length;
+  const pct = Math.round(done / items.length * 100);
+  const title = document.getElementById('cdTitle').textContent.trim();
+  updateCourseProgress(title, pct);
+  if (title === '糖尿病自我管理第一课') {
+    const meta = document.getElementById('homeCourseMeta');
+    if (meta) meta.textContent = '医生下发 · 学习进度 ' + done + '/' + items.length;
+  }
+}
+
+function updateCourseProgress(title, pct) {
+  document.querySelectorAll('#page-myCourses .my-course-list-card').forEach(card => {
+    const t = card.querySelector('.mcl-title');
+    if (!t || t.textContent.trim() !== title) return;
+    card.querySelector('.mcl-bar i').style.width = pct + '%';
+    const txt = card.querySelector('.mcl-text');
+    if (pct >= 100) { txt.textContent = '已完成'; txt.style.color = 'var(--green)'; }
+    else if (pct <= 0) { txt.textContent = '未开始'; txt.style.color = 'var(--text3)'; }
+    else { txt.textContent = '进度 ' + pct + '%'; txt.style.color = 'var(--blue)'; }
+  });
+}
+
+function selectChapter(el) {
+  const items = document.querySelectorAll('.chapter-item');
+  items.forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  currentChapterEl = el;
+  
+  const title = el.querySelector('.ch-left').textContent.trim();
+  document.getElementById('chapterTitle').textContent = title;
+}
+
+function switchLearnTab(el, type) {
+  const tabs = el.parentNode.querySelectorAll('.cat-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  
+  const list = document.getElementById('learnCourseList');
+  const courses = list.querySelectorAll('.course');
+  
+  if (type === 'all') {
+    courses.forEach(c => c.style.display = 'flex');
+  } else if (type === 'dm') {
+    courses.forEach(c => {
+      c.style.display = c.innerHTML.includes('糖尿病') || c.innerHTML.includes('降糖') ? 'flex' : 'none';
+    });
+  } else if (type === 'bp') {
+    courses.forEach(c => {
+      c.style.display = c.innerHTML.includes('高血压') ? 'flex' : 'none';
+    });
+  } else if (type === 'copd') {
+    courses.forEach(c => {
+      c.style.display = c.innerHTML.includes('慢阻肺') ? 'flex' : 'none';
+    });
+  } else if (type === 'cancer') {
+    courses.forEach(c => {
+      c.style.display = c.innerHTML.includes('肿瘤') ? 'flex' : 'none';
+    });
+  }
+}
+
+/* ==================== 分段控件 ==================== */
+function scrollRxSeg(direction) {
+  const seg = document.getElementById('rxSeg');
+  const item = seg.querySelector('.seg-item');
+  if (!item) return;
+  const amount = item.offsetWidth + 6; 
+  seg.scrollBy({ left: direction * amount, behavior: 'smooth' });
+}
+
+document.getElementById('rxSeg').addEventListener('click', function(e){
+  const item = e.target.closest('.seg-item');
+  if(!item) return;
+  this.querySelectorAll('.seg-item').forEach(i => i.classList.remove('active'));
+  item.classList.add('active');
+  document.querySelectorAll('.seg-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('seg-' + item.dataset.k);
+  if(panel) panel.classList.add('active');
+});
+
+/* ==================== 单选题 ==================== */
+function pick(el){
+  const group = el.parentNode;
+  const opts = [...group.querySelectorAll('.opt')];
+  let node = el;
+  const sameQuestion = [];
+  let cur = el;
+  while(cur){
+    if(cur.classList && cur.classList.contains('opt')) sameQuestion.push(cur);
+    cur = cur.nextElementSibling;
+  }
+  cur = el.previousElementSibling;
+  while(cur){
+    if(cur.classList && cur.classList.contains('opt')) sameQuestion.push(cur);
+    cur = cur.previousElementSibling;
+  }
+  sameQuestion.forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ==================== 健康档案编辑 ==================== */
+let isEditArchive = false;
+function toggleEditArchive() {
+  isEditArchive = !isEditArchive;
+  const btn = document.getElementById('editBtn');
+  const inputs = document.querySelectorAll('#page-archive input');
+  
+  if (isEditArchive) {
+    btn.textContent = '保存';
+    btn.style.color = 'var(--green)';
+    inputs.forEach(input => {
+      input.disabled = false;
+      input.parentNode.classList.add('editing');
+    });
+    inputs[0].focus();
+  } else {
+    btn.textContent = '编辑';
+    btn.style.color = 'var(--blue)';
+    inputs.forEach(input => {
+      input.disabled = true;
+      input.parentNode.classList.remove('editing');
+    });
+    toast('档案信息已保存');
+  }
+}
+
+/* ==================== 筛查评估表单 ==================== */
+function openScreenForm(title) {
+  currentScreenTitle = title;
+  const titleEl = document.getElementById('sheetTitle');
+  const bodyEl  = document.getElementById('sheetBody');
+  
+  titleEl.textContent = title;
+  
+  let html = `
+    <div class="f-tip" style="margin-top:0;margin-bottom:16px;">请根据近期实际情况填写，系统将自动评估您的健康风险等级，并同步至医护端。</div>
+    
+    <div class="sec-head" style="margin-top:0"><h3>1. 您的年龄范围是？</h3></div>
+    <div class="opt" onclick="pick(this)">40 岁以下</div>
+    <div class="opt active" onclick="pick(this)">40 – 59 岁</div>
+    <div class="opt" onclick="pick(this)">60 岁及以上</div>
+    
+    <div class="sec-head"><h3>2. 近三个月是否出现不明原因体重下降？</h3></div>
+    <div class="opt" onclick="pick(this)">没有</div>
+    <div class="opt" onclick="pick(this)">有，下降 5% 以内</div>
+    <div class="opt" onclick="pick(this)">有，下降超过 5%</div>
+    
+    <div class="sec-head"><h3>3. 是否有糖尿病家族史？</h3></div>
+    <div class="opt active" onclick="pick(this)">有</div>
+    <div class="opt" onclick="pick(this)">没有</div>
+    <div class="opt" onclick="pick(this)">不清楚</div>
+
+    <button class="ghost-btn" style="margin-top:22px;border-style:solid;background:linear-gradient(135deg,#CF8C55,#BE7846);color:#fff;border:none;height:48px;font-size:15px;font-weight:500;" onclick="submitScreenForm()">提交评估</button>
+  `;
+  
+  bodyEl.innerHTML = html;
+  
+  document.getElementById('mask').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+
+function submitScreenForm() {
+  closeSheet();
+  const resultMap = {
+    '糖尿病并发症评估问卷': ['良好', 'tag-green'],
+    '肿瘤风险初筛问卷': ['低风险', 'tag-blue']
+  };
+  const res = resultMap[currentScreenTitle] || ['良好', 'tag-green'];
+  setTimeout(() => {
+    const sc = SCREEN_DATA.find(d => d.title === currentScreenTitle);
+    if (sc && sc.status === 'pending') {
+      sc.status = 'done';
+      SCREEN_HISTORY.unshift({ title: sc.title, time: '2026-11-13', result: res[0], vClass: res[1] });
+    }
+    const fu = FOLLOWUP_DATA.find(d => d.title === currentScreenTitle);
+    if (fu && fu.status === 'pending') {
+      fu.status = 'done';
+      FOLLOWUP_HISTORY.unshift({ title: fu.title, time: '2026-11-13', issuer: '李建华' });
+    }
+    renderScreen(); renderFollowup();
+    markHomeSurveyDone();
+    toast('评估结果已提交，医护端将同步查看');
+  }, 220);
+}
+
+/* ==================== 聊天与健康助手 ==================== */
+let assistantHistory = [];
+let isAssistantChat = false;
+
+function clearUnread(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+function openDoctorMsg() {
+  clearUnread('doctorBadge');
+  go('doctorMsg');
+}
+
+function goChat(type) {
+  if (type === 'assistant') {
+    isAssistantChat = true;
+    document.getElementById('chatTeamBody').style.display = 'none';
+    const aBody = document.getElementById('chatAssistantBody');
+    aBody.style.display = 'block';
+    document.getElementById('chatTitle').textContent = '健康小助手';
+    document.getElementById('assistantBadge').style.display = 'none';
+    
+    // 保证每次进入助手页面时，顶部的提示语也存在
+    aBody.innerHTML = `
+      <div class="chat-tip-wrap">
+        <div class="chat-tip">您好，我是您的专属健康小助手，为您解答健康疑惑</div>
+      </div>
+    ` + assistantHistory.map(m => 
+      `<div class="msg"><div class="m-av" style="background:#9D6A78">助</div><div class="bubble">${m}</div></div>`
+    ).join('');
+    aBody.scrollTop = aBody.scrollHeight;
+  } else {
+    isAssistantChat = false;
+    document.getElementById('chatTeamBody').style.display = 'block';
+    document.getElementById('chatAssistantBody').style.display = 'none';
+    document.getElementById('chatTitle').textContent = '慢病照护团队群';
+    const tb = document.getElementById('teamBadge');
+    if (tb) tb.style.display = 'none';
+  }
+  go('chat');
+}
+
+function sendMsg(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text){ toast('请输入内容'); return; }
+  
+  const activeBody = isAssistantChat ? document.getElementById('chatAssistantBody') : document.getElementById('chatTeamBody');
+  const div = document.createElement('div');
+  div.className = 'msg right';
+  div.innerHTML = `<div class="m-av" style="background:#BE7846">张</div><div class="bubble">${escapeHtml(text)}</div>`;
+  activeBody.appendChild(div);
+  activeBody.scrollTop = activeBody.scrollHeight;
+  input.value = '';
+  document.getElementById('phrasePanel').classList.remove('show');
+  
+  setTimeout(() => {
+    const reply = document.createElement('div');
+    reply.className = 'msg';
+    const botName = isAssistantChat ? '助' : '刘';
+    const botBg = isAssistantChat ? '#9D6A78' : '#DC9A3E';
+    const replyText = isAssistantChat ? '您好，我是您的健康小助手，请问有什么可以帮您？' : '收到，我稍后为您查看一下～';
+    reply.innerHTML = `<div class="m-av" style="background:${botBg}">${botName}</div><div class="bubble">${replyText}</div>`;
+    activeBody.appendChild(reply);
+    activeBody.scrollTop = activeBody.scrollHeight;
+  }, 900);
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function pushAssistantMsg(msg) {
+  assistantHistory.push(msg);
+  
+  document.getElementById('assistantConv').style.display = 'flex';
+  document.getElementById('assistantMsgPreview').textContent = msg;
+  document.getElementById('assistantConvTime').textContent = '刚刚';
+  
+  const badge = document.getElementById('assistantBadge');
+  badge.style.display = 'flex';
+  badge.textContent = (parseInt(badge.textContent) || 0) + 1;
+  
+  if (isAssistantChat) {
+    const body = document.getElementById('chatAssistantBody');
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.innerHTML = `<div class="m-av" style="background:#9D6A78">助</div><div class="bubble">${msg}</div>`;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+}
+
+/* ==================== 历史记录数据 ==================== */
+const FILTERS = ['血糖', '糖化血红蛋白', 'BMI', '血压', '血氧', '饮食', '运动', '用药'];
+let currentFilterIndex = 0;
+
+const HISTORY_DATA = [
+  { type: '血糖', title: '空腹血糖 6.8 mmol/L', desc: '今天 07:20 · 指尖血', status: '正常', color: 'var(--blue)', tagClass: 'tag-green' },
+  { type: '血压', title: '血压 132/84 mmHg', desc: '今天 07:30 · 居家自测', status: '正常', color: 'var(--red)', tagClass: 'tag-green' },
+  { type: '运动', title: '快走 30 分钟', desc: '昨天 18:30 · 消耗 135 kcal', status: '已同步', color: '#4C9A67', tagClass: 'tag-blue' },
+  { type: '饮食', title: '早餐 燕麦粥 + 鸡蛋', desc: '昨天 07:40 · 约 320 kcal', status: '已同步', color: 'var(--orange)', tagClass: 'tag-blue' },
+  { type: '血糖', title: '空腹血糖 7.2 mmol/L', desc: '昨天 07:15 · 指尖血', status: '偏高', color: 'var(--blue)', tagClass: 'tag-orange' },
+  { type: '用药', title: '二甲双胍片 0.5g', desc: '昨天 08:00 · 已服用', status: '已记录', color: '#B27B45', tagClass: 'tag-gray' }
+];
+
+function renderFilterBtns() {
+  const box = document.getElementById('filterScroll');
+  box.innerHTML = FILTERS.map((f, i) => `
+    <div class="f-btn ${i === currentFilterIndex ? 'active' : ''}" onclick="selectFilter(${i})">${f}</div>
+  `).join('');
+}
+
+function selectFilter(index) {
+  if (index < 0 || index >= FILTERS.length) return;
+  currentFilterIndex = index;
+  
+  const btns = document.querySelectorAll('.filter-scroll .f-btn');
+  btns.forEach((b, i) => b.classList.toggle('active', i === index));
+  
+  const activeBtn = btns[index];
+  const box = document.getElementById('filterScroll');
+  if (activeBtn && box) {
+    box.scrollTo({ left: activeBtn.offsetLeft - (box.clientWidth - activeBtn.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  
+  renderHistory(FILTERS[index]);
+}
+
+function prevFilter() { selectFilter(currentFilterIndex - 1); }
+function nextFilter() { selectFilter(currentFilterIndex + 1); }
+
+function renderHistory(filterType){
+  const listEl = document.getElementById('historyList');
+  const filtered = HISTORY_DATA.filter(d => d.type === filterType);
+  
+  if(filtered.length === 0){
+    listEl.innerHTML = '<div style="text-align:center;padding:30px 20px;color:var(--text3);font-size:13px;">暂无相关记录</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(item => `
+    <div class="rec-item">
+      <span class="rec-dot" style="background:${item.color}"></span>
+      <div class="rec-main">
+        <b>${item.title}</b>
+        <em>${item.desc}</em>
+      </div>
+      <span class="tag ${item.tagClass}">${item.status}</span>
+    </div>
+  `).join('');
+}
+
+renderFilterBtns();
+selectFilter(0);
+
+/* ==================== 记录弹层 ==================== */
+const TODAY = '2026-11-13';
+const typeMap = {
+  glucose: '血糖',
+  hba1c: '糖化血红蛋白',
+  bmi: 'BMI',
+  bp: '血压',
+  spo2: '血氧',
+  diet: '饮食',
+  sport: '运动',
+  drug: '用药'
+};
+
+function openSheet(type){
+  const titleEl = document.getElementById('sheetTitle');
+  const bodyEl  = document.getElementById('sheetBody');
+  let html = '';
+
+  if(type === 'glucose'){
+    titleEl.textContent = '血糖记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="07:20"></div>
+      <div class="f-row"><label>时段</label>
+        <select><option>空腹</option><option>早餐后</option><option>午餐前</option><option>午餐后</option><option>晚餐前</option><option>晚餐后</option><option>睡前</option><option>凌晨</option><option>随机</option></select>
+      </div>
+      <div class="f-row"><label>血糖值</label><input id="inputGlucose" type="number" step="0.1" placeholder="请输入"><span class="unit">mmol/L</span></div>
+      <div class="f-tip">参考范围：空腹 4.4–7.0 mmol/L；餐后 2 小时 &lt; 10.0 mmol/L。</div>`;
+  }
+  else if(type === 'hba1c'){
+    titleEl.textContent = '糖化血红蛋白记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="09:00"></div>
+      <div class="f-row"><label>检查值</label><input type="number" step="0.1" placeholder="请输入"><span class="unit">%</span></div>
+      <div class="f-tip">控制目标：糖化血红蛋白 &lt; 7.0%。建议每 3 个月复查 1 次。</div>`;
+  }
+  else if(type === 'bmi'){
+    titleEl.textContent = 'BMI 记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="07:00"></div>
+      <div class="f-row"><label>身高</label><input type="number" id="hgt" placeholder="请输入" oninput="calcBmi()"><span class="unit">cm</span></div>
+      <div class="f-row"><label>体重</label><input type="number" id="wgt" placeholder="请输入" oninput="calcBmi()"><span class="unit">kg</span></div>
+      <div class="f-row"><label>BMI</label><input id="bmiVal" readonly placeholder="自动计算"><span class="unit">kg/m²</span></div>
+      <div class="f-tip">BMI 正常范围 18.5–23.9 kg/m²。</div>`;
+  }
+  else if(type === 'bp'){
+    titleEl.textContent = '血压 / 心率记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="07:30"></div>
+      <div class="f-row"><label>收缩压</label><input id="inputBpSys" type="number" placeholder="请输入"><span class="unit">mmHg</span></div>
+      <div class="f-row"><label>舒张压</label><input id="inputBpDia" type="number" placeholder="请输入"><span class="unit">mmHg</span></div>
+      <div class="f-row"><label>心率</label><input type="number" placeholder="请输入"><span class="unit">次/分</span></div>
+      <div class="f-tip">控制目标：&lt; 130/80 mmHg。</div>`;
+  }
+  else if(type === 'spo2'){
+    titleEl.textContent = '血氧饱和度记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="08:00"></div>
+      <div class="f-row"><label>血氧值</label><input type="number" placeholder="请输入"><span class="unit">%</span></div>
+      <div class="f-tip">正常范围 95%–100%。若持续低于 93%，请及时联系医生。</div>`;
+  }
+  else if(type === 'diet'){
+    titleEl.textContent = '饮食记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>餐次</label><select><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option></select></div>
+      <div class="food-head"><span>食材（来自食材库）</span><span>重量</span><span>热量</span><span></span></div>
+      <div id="foodList"></div>
+      <button class="ghost-btn" onclick="openFoodModal()">＋ 从食材库添加食材</button>
+      <div class="food-total">合计摄入 <b id="totalKcal">0</b> kcal</div>
+      <div class="f-tip">支持等热量食材互换。</div>`;
+  }
+  else if(type === 'sport'){
+    titleEl.textContent = '运动记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="18:30"></div>
+      <div class="f-row"><label>运动名称</label>
+        <select id="sportSel" onchange="onSportChange()">
+          <option value="快走">快走</option><option value="慢跑">慢跑</option><option value="游泳">游泳</option><option value="太极拳">太极拳</option><option value="骑行">骑行</option><option value="瑜伽">瑜伽</option><option value="跳绳">跳绳</option><option value="爬楼梯">爬楼梯</option>
+        </select>
+      </div>
+      <div class="f-row"><label>时长</label><input type="number" id="sportMin" value="30" oninput="calcSport()"><span class="unit">分钟</span></div>
+      <div class="f-row"><label>强度</label><input id="sportIntensity" readonly value="中等强度"></div>
+      <div class="f-row"><label>消耗热量</label><input id="sportKcal" readonly value="135"><span class="unit">kcal</span></div>
+      <div class="f-tip">建议每周进行 5 次中等强度有氧运动。</div>`;
+  }
+  else if(type === 'drug'){
+    titleEl.textContent = '用药记录';
+    html = `
+      <div class="f-row"><label>日期</label><input type="date" value="${TODAY}"></div>
+      <div class="f-row"><label>时间</label><input type="time" value="08:00"></div>
+      <div class="f-row"><label>药品名称</label>
+        <select id="drugSel" onchange="onDrugChange()">
+          <optgroup label="降糖药"><option value="二甲双胍片|0.5g/片">二甲双胍片</option><option value="阿卡波糖片|50mg/片">阿卡波糖片</option><option value="格列美脲片|2mg/片">格列美脲片</option></optgroup>
+          <optgroup label="胰岛素"><option value="门冬胰岛素注射液|300U/支">门冬胰岛素注射液</option><option value="甘精胰岛素注射液|300U/支">甘精胰岛素注射液</option></optgroup>
+          <optgroup label="降压药"><option value="苯磺酸氨氯地平片|5mg/片">苯磺酸氨氯地平片</option><option value="缬沙坦胶囊|80mg/粒">缬沙坦胶囊</option></optgroup>
+          <optgroup label="降脂药"><option value="阿托伐他汀钙片|20mg/片">阿托伐他汀钙片</option><option value="瑞舒伐他汀钙片|10mg/片">瑞舒伐他汀钙片</option></optgroup>
+        </select>
+      </div>
+      <div class="f-row"><label>规格</label><input id="drugSpec" value="0.5g/片" readonly></div>
+      <div class="f-row"><label>服用剂量</label><input placeholder="如 1 片"><span class="unit">次</span></div>
+      <div class="f-tip">便于医生了解您的用药依从性。</div>`;
+  }
+
+  bodyEl.innerHTML = html + `
+    <div class="sheet-actions">
+      <button class="btn-ghost" onclick="closeSheet()">取消</button>
+      <button class="btn-primary" onclick="saveRecord('${type}')">保存记录</button>
+    </div>`;
+
+  document.getElementById('mask').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+
+  if(type === 'diet'){ foodRows = []; renderFoods(); }
+  if(type === 'sport'){ onSportChange(); }
+}
+
+function closeSheet(){
+  document.getElementById('mask').classList.remove('show');
+  document.getElementById('sheet').classList.remove('show');
+}
+
+function saveRecord(type){
+  if (type === 'glucose') {
+    const el = document.getElementById('inputGlucose');
+    if (el && el.value) {
+      const val = parseFloat(el.value);
+      let status = '正常';
+      let advice = '继续保持良好的生活习惯。';
+      if (val < 3.9) { status = '偏低'; advice = '建议您适当补充糖分，注意休息。如有头晕心慌请及时就医。'; }
+      else if (val > 7.0) { status = '偏高'; advice = '建议您注意控制饮食，适当增加运动。如有不适请及时就医。'; }
+      const msg = `你当前测量的空腹血糖是 ${val} mmol/L，${status}。${advice}已同步推送到医生端。`;
+      pushAssistantMsg(msg);
+      markHomeGlucoseDone();
+    }
+  } 
+  else if (type === 'bp') {
+    const sysEl = document.getElementById('inputBpSys');
+    const diaEl = document.getElementById('inputBpDia');
+    if (sysEl && sysEl.value && diaEl && diaEl.value) {
+      const sys = parseFloat(sysEl.value);
+      const dia = parseFloat(diaEl.value);
+      let status = '正常';
+      let advice = '继续保持良好的生活习惯。';
+      if (sys >= 140 || dia >= 90) { status = '偏高'; advice = '建议您低盐饮食，注意休息。如有头晕等不适请及时就医。'; }
+      else if (sys < 90 || dia < 60) { status = '偏低'; advice = '建议您适当增加水分摄入，注意体位变化，避免跌倒。'; }
+      const msg = `你当前测量的血压是 ${sys}/${dia} mmHg，${status}。${advice}已同步推送到医生端。`;
+      pushAssistantMsg(msg);
+    }
+  }
+
+  closeSheet();
+  setTimeout(() => {
+    toast('记录已保存');
+    const typeName = typeMap[type];
+    const newRecord = {
+      type: typeName,
+      title: `刚添加的 ${typeName} 记录`,
+      desc: '刚刚 · 手动录入',
+      status: '已同步',
+      color: 'var(--blue)',
+      tagClass: 'tag-blue'
+    };
+    HISTORY_DATA.unshift(newRecord);
+    if (FILTERS[currentFilterIndex] === typeName) {
+      renderHistory(typeName);
+    }
+  }, 220);
+}
+
+function calcBmi(){
+  const h = parseFloat(document.getElementById('hgt').value);
+  const w = parseFloat(document.getElementById('wgt').value);
+  const out = document.getElementById('bmiVal');
+  if(h > 0 && w > 0){ out.value = (w / Math.pow(h / 100, 2)).toFixed(1); } else { out.value = ''; }
+}
+
+const SPORT_DB = { '快走': { intensity: '中等强度', kcal: 4.5 }, '慢跑': { intensity: '中等强度', kcal: 9 }, '游泳': { intensity: '高强度', kcal: 10 }, '太极拳': { intensity: '低强度', kcal: 3 }, '骑行': { intensity: '中等强度', kcal: 6 }, '瑜伽': { intensity: '低强度', kcal: 2.5 }, '跳绳': { intensity: '高强度', kcal: 12 }, '爬楼梯': { intensity: '中等强度', kcal: 7 } };
+function onSportChange() {
+  const sel = document.getElementById('sportSel');
+  if (!sel) return;
+  document.getElementById('sportIntensity').value = SPORT_DB[sel.value].intensity;
+  calcSport();
+}
+function calcSport(){
+  const sel = document.getElementById('sportSel');
+  const min = parseFloat(document.getElementById('sportMin').value) || 0;
+  if(!sel) return;
+  document.getElementById('sportKcal').value = Math.round(SPORT_DB[sel.value].kcal * min);
+}
+function onDrugChange() {
+  const sel = document.getElementById('drugSel');
+  if (!sel) return;
+  document.getElementById('drugSpec').value = sel.value.split('|')[1];
+}
+
+const FOOD_DB = [
+  { cat: '谷薯类', name: '米饭', kcal: 116 }, { cat: '谷薯类', name: '全麦面包', kcal: 246 }, { cat: '谷薯类', name: '玉米', kcal: 112 },
+  { cat: '蔬菜类', name: '青菜', kcal: 15 }, { cat: '蔬菜类', name: '西红柿', kcal: 20 }, { cat: '蔬菜类', name: '黄瓜', kcal: 16 },
+  { cat: '肉蛋类', name: '鸡蛋', kcal: 144 }, { cat: '肉蛋类', name: '鸡胸肉', kcal: 133 }, { cat: '肉蛋类', name: '瘦猪肉', kcal: 143 },
+  { cat: '水果类', name: '苹果', kcal: 52 }, { cat: '水果类', name: '香蕉', kcal: 93 }, { cat: '奶制品', name: '牛奶', kcal: 54 }, { cat: '豆制品', name: '豆腐', kcal: 82 }
+];
+let foodRows = [];
+
+function openFoodModal() {
+  const box = document.getElementById('foodModalBody');
+  let html = '';
+  const cats = [...new Set(FOOD_DB.map(f => f.cat))];
+  cats.forEach(c => {
+    html += `<div class="db-cat">${c}</div>`;
+    FOOD_DB.filter(f => f.cat === c).forEach(f => {
+      html += `<div class="db-item" onclick="selectFood('${f.name}', ${f.kcal})"><span>${f.name}</span><span>${f.kcal} kcal / 100g</span></div>`;
+    });
+  });
+  box.innerHTML = html;
+  document.getElementById('foodModal').classList.add('show');
+}
+function closeFoodModal() { document.getElementById('foodModal').classList.remove('show'); }
+function selectFood(name, kcal) { foodRows.push({ n: name, k: kcal, w: 100 }); renderFoods(); closeFoodModal(); }
+function renderFoods(){
+  const box = document.getElementById('foodList');
+  if(!box) return;
+  if (foodRows.length === 0) {
+    box.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text3);font-size:12.5px;">暂未添加食材</div>';
+  } else {
+    box.innerHTML = foodRows.map((f, i) => `
+      <div class="food-row">
+        <span class="food-name">${f.n}</span>
+        <input type="number" value="${f.w}" onchange="setWeight(${i}, this.value)"><span class="u">g</span>
+        <span class="food-kcal">${Math.round(f.k * f.w / 100)} kcal</span>
+        <button class="swap" onclick="swapFood(${i})">⇄</button>
+        <button class="del" onclick="removeFood(${i})">×</button>
+      </div>`).join('');
+  }
+  const total = foodRows.reduce((s, f) => s + f.k * f.w / 100, 0);
+  document.getElementById('totalKcal').textContent = Math.round(total);
+}
+function setWeight(i, v){ foodRows[i].w = Number(v) || 0; renderFoods(); }
+function removeFood(i) { foodRows.splice(i, 1); renderFoods(); }
+function swapFood(i){
+  const cur = foodRows[i];
+  const kcal = cur.k * cur.w / 100;
+  const others = FOOD_DB.filter(f => f.name !== cur.n);
+  const nf = others[Math.floor(Math.random() * others.length)];
+  foodRows[i] = {n:nf.name, k:nf.kcal, w: Math.max(10, Math.round(kcal / nf.kcal * 100))};
+  renderFoods();
+  toast('已按同等热量替换为「' + nf.name + '」');
+}
+
+const RECIPE_DATA = [
+  { day: '周一', kcal: 1580, meals: [{ name: '早餐', items: ['燕麦粥 50g (180kcal)', '水煮蛋 50g (70kcal)', '凉拌黄瓜 100g (16kcal)'] }, { name: '午餐', items: ['杂粮饭 100g (116kcal)', '清蒸鲈鱼 80g (90kcal)', '炒青菜 150g (30kcal)'] }, { name: '晚餐', items: ['荞麦面 80g (200kcal)', '豆腐 100g (82kcal)', '西红柿炒蛋 150g (120kcal)'] }] },
+  { day: '周二', kcal: 1620, meals: [{ name: '早餐', items: ['全麦面包 60g (150kcal)', '牛奶 250ml (135kcal)', '圣女果 100g (22kcal)'] }, { name: '午餐', items: ['糙米饭 100g (110kcal)', '香菇滑鸡 150g (180kcal)', '白灼西兰花 150g (45kcal)'] }, { name: '晚餐', items: ['玉米 1根 200g (224kcal)', '瘦肉炒木耳 150g (150kcal)', '凉拌海带丝 100g (30kcal)'] }] },
+  { day: '周三', kcal: 1550, meals: [{ name: '早餐', items: ['杂粮馒头 50g (110kcal)', '豆浆 250ml (75kcal)', '拌菠菜 100g (28kcal)'] }, { name: '午餐', items: ['红豆饭 100g (120kcal)', '白灼虾 100g (93kcal)', '清炒油麦菜 150g (25kcal)'] }, { name: '晚餐', items: ['紫薯 150g (120kcal)', '青椒炒肉丝 150g (160kcal)', '冬瓜汤 200g (20kcal)'] }] },
+  { day: '周四', kcal: 1600, meals: [{ name: '早餐', items: ['小米粥 250g (115kcal)', '煮鸡蛋 50g (70kcal)', '凉拌豆芽 100g (18kcal)'] }, { name: '午餐', items: ['黑米饭 100g (115kcal)', '红烧鸡腿(去皮) 100g (130kcal)', '蒜蓉生菜 150g (30kcal)'] }, { name: '晚餐', items: ['南瓜 200g (46kcal)', '芹菜炒香干 150g (140kcal)', '紫菜蛋花汤 200g (35kcal)'] }] },
+  { day: '周五', kcal: 1590, meals: [{ name: '早餐', items: ['荞麦面条 100g (280kcal)', '煎蛋 50g (90kcal)', '烫青菜 100g (15kcal)'] }, { name: '午餐', items: ['二米饭 100g (115kcal)', '清蒸鳕鱼 100g (88kcal)', '清炒莴笋 150g (25kcal)'] }, { name: '晚餐', items: ['玉米 1根 200g (224kcal)', '冬瓜排骨汤 200g (150kcal)', '凉拌黄瓜 100g (16kcal)'] }] },
+  { day: '周六', kcal: 1650, meals: [{ name: '早餐', items: ['燕麦片 50g (180kcal)', '酸奶 150g (108kcal)', '苹果 100g (52kcal)'] }, { name: '午餐', items: ['杂粮饭 100g (116kcal)', '水煮肉片(瘦肉) 150g (200kcal)', '白灼菜心 150g (30kcal)'] }, { name: '晚餐', items: ['红薯 150g (135kcal)', '清蒸豆腐 100g (82kcal)', '蒜蓉娃娃菜 150g (40kcal)'] }] },
+  { day: '周日', kcal: 1610, meals: [{ name: '早餐', items: ['菜肉包子 100g (220kcal)', '豆浆 250ml (75kcal)', '水煮蛋 50g (70kcal)'] }, { name: '午餐', items: ['白米饭 100g (116kcal)', '番茄炖牛腩 150g (180kcal)', '清炒小白菜 150g (20kcal)'] }, { name: '晚餐', items: ['山药 150g (85kcal)', '香菇青菜 150g (40kcal)', '凉拌鸡丝 100g (120kcal)'] }] }
+];
+
+function renderRecipes() {
+  document.getElementById('recipeList').innerHTML = RECIPE_DATA.map(r => `
+    <div class="recipe-card">
+      <div class="recipe-header"><b>${r.day}</b><span>${r.kcal} kcal</span></div>
+      <div class="recipe-body">
+        ${r.meals.map(m => `<div class="meal-row"><b>${m.name}</b><span>${m.items.join('、')}</span></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+renderRecipes();
+
+/* ==================== 筛查 / 随访数据与渲染 ==================== */
+let currentScreenTitle = '';
+
+let SCREEN_DATA = [
+  { id: 'dm-complication', title: '糖尿病并发症评估问卷', issuer: '李建华', due: '11-13 到期', status: 'pending', result: null },
+  { id: 'cancer-risk', title: '肿瘤风险初筛问卷', issuer: '张医生（肿瘤科）', due: '11-20 到期', status: 'pending', result: null }
+];
+let SCREEN_HISTORY = [
+  { title: '糖尿病患者生活方式问卷', time: '2026-10-12', result: '良好', vClass: 'tag-green' },
+  { title: '高血压并发症风险评估', time: '2026-09-28', result: '中风险', vClass: 'tag-orange' }
+];
+let FOLLOWUP_DATA = [
+  { id: 'dm-complication', title: '糖尿病并发症评估问卷', issuer: '李建华', due: '11-13 到期', status: 'pending' }
+];
+let FOLLOWUP_HISTORY = [
+  { title: '糖尿病患者生活方式问卷', time: '2026-10-12', issuer: '王丽' }
+];
+
+function renderScreen() {
+  const p = document.getElementById('screenPending');
+  p.innerHTML = SCREEN_DATA.filter(d => d.status === 'pending').map(d => `
+    <div class="screen-card" onclick="openScreenForm('${d.title}')">
+      <div class="screen-info"><h4>${d.title}</h4><p>下发人：${d.issuer} · ${d.due}</p></div>
+      <div class="screen-btn">去填写</div>
+    </div>`).join('')
+    || '<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;">暂无待填写评估表</div>';
+  document.getElementById('screenHistory').innerHTML = SCREEN_HISTORY.map(d => `
+    <div class="todo-item" onclick="toast('查看评估结果报告')">
+      <span class="todo-ico" style="background:var(--green-l);color:var(--green)">✓</span>
+      <div class="todo-main"><b>${d.title}</b><em>提交时间：${d.time} · 评估结果：${d.result}</em></div>
+      <span class="tag ${d.vClass}">${d.result}</span>
+    </div>`).join('');
+}
+
+function renderFollowup() {
+  const p = document.getElementById('followupPending');
+  p.innerHTML = FOLLOWUP_DATA.filter(d => d.status === 'pending').map(d => `
+    <div class="card list-card" style="margin-bottom:12px;">
+      <div class="todo-item" onclick="openScreenForm('${d.title}')">
+        <span class="todo-ico" style="background:var(--orange-l);color:var(--orange)">问</span>
+        <div class="todo-main"><b>${d.title}</b><em>下发人：${d.issuer} · ${d.due}</em></div>
+        <span class="tag tag-orange">待填写</span>
+      </div>
+    </div>`).join('')
+    || '<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;">暂无待填写随访</div>';
+  document.getElementById('followupHistory').innerHTML = FOLLOWUP_HISTORY.map(d => `
+    <div class="card list-card" style="margin-bottom:12px;">
+      <div class="todo-item">
+        <span class="todo-ico" style="background:var(--green-l);color:var(--green)">✓</span>
+        <div class="todo-main"><b>${d.title}</b><em>提交时间：${d.time} · ${d.issuer}</em></div>
+        <span class="tag tag-green">已完成</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ==================== 报告详情（只读预览） ==================== */
+const REPORT_DATA = {
+  rx1: { kind: '管理处方', title: '糖尿病综合管理处方', date: '2026-10-01', issuer: '李建华', rows: [['处方编号', 'RX20261001'], ['开具科室', '内分泌科'], ['执行周期', '2026-10-01 至 2026-12-31'], ['执行进度', '68%']], find: '控制目标：空腹血糖 4.4–7.0 mmol/L，餐后 2 小时血糖 < 10.0 mmol/L，糖化血红蛋白 < 7.0%。', verdict: '执行中', vClass: 'tag-blue' },
+  dietRx: { kind: '管理处方', title: '个性化饮食处方报告', date: '2026-10-01', issuer: '王丽', rows: [['每日推荐热量', '1600 kcal'], ['限盐 / 烹调油', '< 5g / < 25g'], ['营养配比', '碳水 50% · 脂肪 30% · 蛋白质 20%']], find: '建议主食定量、粗细搭配，每日蔬菜 300–500g，深色蔬菜占一半以上。', verdict: '已生成', vClass: 'tag-green' },
+  assess1: { kind: '随访与评估报告', title: '生活方式评估报告', date: '2026-10-12', issuer: '王丽', rows: [['评估类型', '生活方式问卷'], ['运动频率', '每周 5 次'], ['饮食评分', '82 分']], find: '整体生活方式良好，建议继续保持餐后快走 30 分钟。', verdict: '良好', vClass: 'tag-green' },
+  assess2: { kind: '随访与评估报告', title: '高血压并发症风险评估', date: '2026-09-28', issuer: '陈明', rows: [['评估类型', '并发症风险'], ['血压水平', '132/84 mmHg'], ['风险等级', '中风险']], find: '建议低盐饮食、规律监测血压，3 个月后复查。', verdict: '中风险', vClass: 'tag-orange' },
+  lab1: { kind: '检验检查报告', title: '糖化血红蛋白检验报告', date: '2026-10-28', org: '屏南县医院', rows: [['糖化血红蛋白 HbA1c', '6.8 %'], ['空腹血糖', '6.8 mmol/L'], ['餐后 2 小时血糖', '9.2 mmol/L']], find: '参考范围：HbA1c < 7.0 %；空腹 4.4–7.0 mmol/L。', verdict: '达标', vClass: 'tag-green' },
+  img1: { kind: '检验检查报告', title: '腹部彩超检查报告', date: '2026-10-25', org: '屏南县医院', rows: [['检查部位', '腹部（肝、胆、胰、脾、肾）'], ['超声提示', '未见明显异常占位']], find: '<b>超声所见：</b>肝大小形态正常，实质回声均匀；胆囊壁光滑，腔内未见强光团；胰、脾、双肾未见明显异常。', verdict: '未见明显异常', vClass: 'tag-green' }
+};
+
+function goReport(key) {
+  const r = REPORT_DATA[key];
+  if (!r) { toast('报告加载中（演示）'); return; }
+  const metaParts = [r.date, r.issuer ? '出具人：' + r.issuer : ('机构：' + (r.org || ''))];
+  document.getElementById('rpBody').innerHTML = `
+    <div class="rp-doc">
+      <div class="rp-doc-head">
+        <h3>${r.title}</h3>
+        <div class="rp-meta"><span>${r.kind}</span><span>${metaParts.filter(Boolean).join(' · ')}</span></div>
+      </div>
+      <div class="rp-preview">
+        ${r.rows.map(x => `<div class="rp-row"><span class="k">${x[0]}</span><span class="v">${x[1]}</span></div>`).join('')}
+        ${r.find ? `<div class="rp-find" style="margin-top:12px;">${r.find}</div>` : ''}
+      </div>
+      <div class="rp-concl ${r.vClass === 'tag-orange' ? 'warn' : ''}"><span class="tag ${r.vClass}">${r.verdict}</span>结论详见正文，正式环境以机构报告原件为准。</div>
+    </div>
+    <div class="rp-note">本页为只读报告预览（演示数据），支持 PDF / 图片查看与缩放；下载、批注功能后续版本开放。检验检查报告来源机构：屏南县医院。</div>`;
+  go('reportDetail');
+}
+
+/* ==================== 常用语 ==================== */
+function togglePhrase() { document.getElementById('phrasePanel').classList.toggle('show'); }
+function pickPhrase(t) {
+  const i = document.getElementById('chatInput');
+  i.value = t; i.focus();
+  document.getElementById('phrasePanel').classList.remove('show');
+}
+
+/* ==================== 首页任务联动 ==================== */
+function markHomeSurveyDone() {
+  const tag = document.getElementById('todoSurveyTag');
+  if (tag) { tag.textContent = '已完成'; tag.className = 'tag tag-green'; }
+}
+function markHomeGlucoseDone() {
+  const tag = document.getElementById('todoGlucoseTag');
+  if (tag) { tag.textContent = '已完成'; tag.className = 'tag tag-green'; }
+}
+
+renderScreen();
+renderFollowup();
+
+currentChapterEl = document.querySelector('.chapter-item.active');
+
+// 初始化编辑按钮显示
+document.getElementById('editBtn').style.display = 'block';
+</script>
+</body>
+</html>

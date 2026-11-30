@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5D6AC">
+<title>医护移动端</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A5C55'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23EAF3F1'/%3E%3C/svg%3E">
+<style>
+/* ============ 基础 ============ */
+*{box-sizing:border-box}
+:root{
+  --ink:#3E2C1E; --ink-2:#6A533C; --mute:#9A8570;
+  --paper:#FBF4E2; --card:#FFFDF7; --line:#E9DCC1; --line-2:#F2E8D2;
+  --teal:#B76B3A; --teal-2:#CE8452; --mint:#FBE8CB;
+  --alert:#BE4230; --alert-bg:#FBEAE3;
+  --amber:#94601A; --amber-bg:#F8EFD9;
+  --blue:#6E654F; --blue-bg:#F2EDDE;
+  --radius:40px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+h1,h2,h3,h4,p,dl,dd,ul,figure,blockquote{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal-2);outline-offset:2px}
+
+
+.work{
+  display:grid;grid-template-columns:188px 397px minmax(0,1fr);
+  gap:clamp(20px,3vw,44px);align-items:start;padding-top:34px;
+}
+
+
+
+
+
+
+
+
+
+.stage{position:absolute;inset:0}
+.scr{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  opacity:0;transition:opacity .18s ease;
+}
+.scr.on{display:flex;opacity:1}
+.scr-body{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 24px;
+  overscroll-behavior:contain;scrollbar-width:none;
+}
+.scr-body::-webkit-scrollbar{display:none}
+/* 底部常驻分区 */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:30;
+  display:none;grid-template-columns:repeat(4,1fr);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+  padding:7px 0 22px;
+}
+.tabbar.on{display:grid}
+.tab{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:11px;color:#9C8A73;padding:3px 0;min-height:44px;justify-content:center;
+}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected="true"]{color:var(--teal);font-weight:600}
+.tab[aria-selected="true"] svg{stroke:var(--teal)}
+.tab .bdg{
+  position:absolute;transform:translate(13px,-8px);min-width:15px;height:15px;border-radius:8px;
+  background:var(--alert);color:#fff;font-size:10px;line-height:15px;text-align:center;padding:0 3px;
+  font-weight:500;
+}
+
+/* ============ 手机内的界面元素（.ph 作用域） ============ */
+.ph{--ph-teal:var(--teal)}
+.ph h4{font-size:15px;font-weight:600;line-height:1.35}
+.ph p{line-height:1.5}
+.pad{padding:0 16px}
+.muted{color:var(--mute)}
+.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:20px 16px 10px}
+.sec-h h3{font-size:14px;font-weight:600;letter-spacing:0}
+.sec-h .hint{font-size:11.5px;color:var(--mute)}
+
+/* 首页头部 */
+.home-top{
+  background:linear-gradient(168deg,#FBEBCF 0%,#F5D6AC 46%,#EFC391 100%);
+  color:#4A3321;padding:26px 18px 56px;position:relative;
+  border-radius:0 0 22px 22px;
+}
+.home-top::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 80% at 88% 0%,rgba(255,255,255,.55),transparent 62%);
+}
+.ht-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.idcard{display:flex;gap:11px;min-width:0}
+.ava{
+  width:44px;height:44px;border-radius:50%;background:#F2C9A8;color:#7A3E1C;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:0 0 auto;
+  border:1px solid rgba(150,100,60,.20);
+}
+.ava.teal{background:var(--mint);color:var(--teal);border-color:#E9CBA6}
+.ht-hi{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:0}
+.ht-sub{font-size:12px;opacity:.88;margin-top:4px}
+.ht-org{font-size:11.5px;opacity:.72;margin-top:1px}
+.iconbtn{
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(74,52,35,.26);color:#5A4028;flex:0 0 auto;
+}
+.iconbtn .i{width:18px;height:18px}
+.iconbtn.dark{border-color:var(--line);color:var(--ink-2);background:#fff}
+
+/* 概览 */
+.stats{
+  position:relative;margin:-40px 16px 0;background:#fff;border-radius:14px;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  box-shadow:0 6px 18px -12px rgba(120,80,45,.20),0 0 0 1px var(--line-2);
+  z-index:2;
+}
+.stat{padding:14px 6px 13px;text-align:center;position:relative;min-height:64px}
+.stat+.stat::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--line-2)}
+.stat .num{display:block;font-size:22px;font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+.stat .num em{font-style:normal;font-size:11px;font-weight:500;color:var(--mute);margin-left:2px}
+.stat .lab{display:block;font-size:11.5px;color:var(--mute);margin-top:3px}
+
+/* 快捷入口 */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px}
+.qt{
+  background:#fff;border-radius:12px;padding:13px 4px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  min-height:78px;justify-content:center;border:1px solid var(--line-2);position:relative;
+}
+.qt:active{background:#FEF8EA}
+.qt .qi{width:34px;height:34px;border-radius:9px;background:var(--mint);color:var(--teal);display:flex;align-items:center;justify-content:center}
+.qt .qi .i{width:19px;height:19px}
+.qt span{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.qt .n{
+  position:absolute;top:6px;right:9px;min-width:15px;height:15px;border-radius:8px;background:var(--alert);
+  color:#fff;font-size:10px;line-height:15px;padding:0 4px;font-weight:500;
+}
+
+/* 待办 */
+.seg{display:flex;gap:6px;margin:0 16px 8px;background:#fff;border-radius:10px;padding:4px;border:1px solid var(--line-2)}
+.seg button{
+  flex:1;padding:7px 0;border-radius:7px;font-size:12.5px;color:var(--ink-2);min-height:34px;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.seg button b{font-weight:600;color:var(--teal)}
+.seg button[aria-selected="true"]{background:var(--mint);color:var(--teal);font-weight:600}
+.seg button[aria-selected="true"] b{color:var(--teal)}
+.panel{display:none}
+.panel.on{display:block}
+.tasks{margin:0 16px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line-2)}
+.tasks li{display:flex;align-items:center;gap:10px;padding:12px 12px;border-bottom:1px solid var(--line-2);min-height:60px}
+.tasks li:last-child{border-bottom:0}
+.tk-main{flex:1;min-width:0}
+.tk-t{font-size:13.5px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-s{font-size:11px;color:var(--mute);margin-top:3px}
+.tk-s.red{color:var(--alert)}
+.tk-s.red b{font-weight:600}
+.btn-s{
+  flex:0 0 auto;font-size:12px;color:var(--teal);border:1px solid #E7C7A2;border-radius:8px;
+  padding:0 11px;min-height:32px;display:inline-flex;align-items:center;background:#fff;
+}
+.btn-s.solid{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* 通用列表页 */
+.page-head{
+  padding:22px 16px 12px;display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:20;background:var(--paper);
+}
+.page-head h2{font-size:19px;font-weight:600;flex:1;line-height:1.3}
+.back{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--ink);margin-left:-6px}
+.back .i{width:22px;height:22px}
+.hact{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--teal)}
+
+.search{
+  margin:0 16px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  display:flex;align-items:center;gap:8px;padding:0 11px;height:40px;
+}
+.search .i{width:16px;height:16px;color:var(--mute)}
+.search input{
+  border:0;outline:0;background:none;font-size:16px;flex:1;min-width:0;color:var(--ink);
+  font-family:inherit;
+}
+.search input::placeholder{font-size:13px;color:#A08B72}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  font-size:12px;padding:6px 11px;border-radius:16px;background:#fff;border:1px solid var(--line);
+  color:var(--ink-2);white-space:nowrap;flex:0 0 auto;min-height:32px;display:inline-flex;align-items:center;
+}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:500}
+.chip .c{opacity:.7;margin-left:4px;font-size:11px}
+
+/* 患者卡 */
+.plist{margin:0 16px;display:flex;flex-direction:column;gap:9px}
+.pcard{background:#fff;border-radius:12px;border:1px solid var(--line-2);padding:12px 12px 10px}
+.pc-top{display:flex;gap:10px;align-items:flex-start}
+.pc-info{flex:1;min-width:0}
+.pc-name{font-size:14.5px;font-weight:600;line-height:1.4;display:flex;align-items:center;gap:7px}
+.pc-name .sex{font-size:11px;font-weight:400;color:var(--mute)}
+.pc-name .tag{
+  font-size:10.5px;font-weight:500;padding:1px 5px;border-radius:3px;background:var(--mint);
+  color:var(--teal);border:1px solid #E9CBA6;white-space:nowrap;
+}
+.pc-name .tag.tum{background:#F7E3D6;color:#9C5137;border-color:#EFCDB9}
+.pc-line{font-size:11.5px;color:var(--mute);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.pc-line .st{color:var(--ink-2)}
+.pc-meta{
+  font-size:11px;color:#9C8A73;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line-2);
+  display:flex;justify-content:space-between;gap:8px;
+}
+.pc-ops{display:flex;gap:6px;margin-top:9px}
+.pc-ops button{
+  flex:1;height:34px;border-radius:8px;font-size:11.5px;color:var(--ink-2);
+  background:#FCF4E4;border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.pc-ops button .i{width:14px;height:14px}
+.pc-ops button:active{background:var(--mint);color:var(--teal)}
+.ava.sm{width:36px;height:36px;font-size:14px}
+
+/* 患者详情 */
+.pd-top{background:#fff;padding:22px 16px 14px;border-bottom:1px solid var(--line-2);position:relative}
+.pd-id{display:flex;gap:12px;align-items:center}
+.pd-id .ava{width:50px;height:50px;font-size:17px}
+.pd-nm{font-size:19px;font-weight:600;line-height:1.25}
+.pd-sub{font-size:11.5px;color:var(--mute);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.tag2{font-size:11px;padding:2px 7px;border-radius:4px;background:#FAF3E3;color:var(--ink-2);border:1px solid var(--line)}
+.tag2.t{background:var(--mint);color:var(--teal);border-color:#E9CBA6}
+.tag2.tum{background:#F7E3D6;color:#9C5137;border-color:#EFCDB9}
+.seg-line{display:flex;gap:0;margin:14px -16px 0;padding:0 16px;border-top:1px solid var(--line-2)}
+.seg-line button{
+  flex:1;padding:11px 0 10px;font-size:13px;color:var(--ink-2);position:relative;min-height:44px;
+}
+.seg-line button[aria-selected="true"]{color:var(--teal);font-weight:600}
+.seg-line button[aria-selected="true"]::after{
+  content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:22px;height:2px;background:var(--teal);border-radius:2px;
+}
+.card{background:#fff;border-radius:12px;border:1px solid var(--line-2);margin:10px 16px;padding:13px 14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.card-h h4{font-size:13.5px}
+.card-h a,.card-h button{font-size:11.5px;color:var(--teal)}
+.kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px 10px;font-size:12.5px}
+.kv dt{color:var(--mute);font-size:12px}
+.kv dd{margin:0;color:var(--ink)}
+.metric{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.metric .v{font-size:24px;font-weight:600;line-height:1.2}
+.metric .u{font-size:11.5px;color:var(--mute)}
+.metric .flag{font-size:10.5px;padding:1px 5px;border-radius:3px;background:var(--alert-bg);color:var(--alert)}
+.metric .up{color:var(--alert)}
+.spark{width:100%;height:46px}
+.bottom-bar{
+  position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  padding:9px 16px 24px;display:flex;gap:9px;z-index:25;
+}
+.bottom-bar button{
+  flex:1;min-height:44px;border-radius:10px;font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.b-main{background:var(--teal);color:#fff}
+.b-ghost{background:#fff;color:var(--teal);border:1px solid #E7C7A2}
+.b-ghost .i{width:16px;height:16px}
+
+/* 表单 */
+.form{margin:4px 16px 0;background:#fff;border-radius:12px;border:1px solid var(--line-2);overflow:hidden}
+.frow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line-2);min-height:50px}
+.frow:last-child{border-bottom:0}
+.frow label{width:76px;flex:0 0 auto;font-size:12.5px;color:var(--ink-2)}
+.frow label.req::after{content:"*";color:var(--alert);margin-left:2px}
+.frow input,.frow select{
+  flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink);font-family:inherit;
+  padding:0;
+}
+.frow input::placeholder{font-size:13px;color:#A6927B}
+.frow .caret{width:14px;height:14px;color:var(--mute)}
+.note{
+  margin:10px 16px 0;border-radius:10px;padding:10px 12px;font-size:11.5px;line-height:1.65;
+  background:var(--amber-bg);color:#6C4A12;border:1px solid #E7D6B4;display:flex;gap:8px;align-items:flex-start;
+}
+.note .i{width:15px;height:15px;color:var(--amber);margin-top:1px}
+.submit{
+  margin:20px 16px 0;width:calc(100% - 32px);min-height:46px;border-radius:10px;background:var(--teal);
+  color:#fff;font-size:15px;font-weight:600;
+}
+
+/* 消息 */
+.conv{display:flex;gap:11px;align-items:center;padding:12px 16px;min-height:64px;position:relative}
+.conv+.conv::after{content:"";position:absolute;left:70px;right:16px;top:0;height:1px;background:var(--line-2)}
+.conv .ava{width:42px;height:42px;font-size:15px}
+.conv.grp .ava{background:var(--mint);color:var(--teal);border-color:#E9CBA6}
+.conv-b{flex:1;min-width:0}
+.conv-n{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.conv-n h4{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-n span{font-size:10.5px;color:#A08B72;flex:0 0 auto}
+.conv-m{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;padding-right:36px}
+.conv .un{
+  position:absolute;right:16px;top:36px;min-width:16px;height:16px;border-radius:8px;
+  background:var(--alert);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;
+}
+.pin{font-size:10px;color:var(--teal);background:var(--mint);border-radius:3px;padding:1px 4px;margin-right:4px;vertical-align:1px}
+
+/* 会话 */
+.chat-head{
+  position:absolute;top:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line-2);
+  display:flex;align-items:center;gap:8px;padding:7px 12px 8px;
+}
+.chat-head h2{font-size:14px;font-weight:600;flex:1;text-align:center;line-height:1.35}
+.chat-head .sub{display:block;font-size:10.5px;color:var(--mute);font-weight:400;margin-top:1px}
+.chat-body{min-height:100%;padding:58px 14px 96px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.day{align-self:center;font-size:10.5px;color:#A08B72;padding:2px 8px;background:#F3E7CF;border-radius:4px}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:88%}
+.msg .ava{width:30px;height:30px;font-size:12px}
+.bub{
+  background:#fff;border-radius:4px 12px 12px 12px;padding:9px 11px;font-size:13px;line-height:1.6;
+  border:1px solid var(--line-2);color:var(--ink);max-width:100%;
+}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .bub{background:var(--teal);color:#fff;border-color:var(--teal);border-radius:12px 4px 12px 12px}
+.msg .t{font-size:10px;color:#A08B72;margin-top:5px}
+.msg.me .t{text-align:right}
+.vbub{display:flex;align-items:center;gap:8px;width:132px}
+.wave{display:flex;align-items:center;gap:2px;height:18px}
+.wave i{width:2px;background:currentColor;opacity:.7;border-radius:1px;display:block}
+.rec-card{
+  background:#FCF4E4;border:1px solid #EBD2B2;border-radius:10px;padding:9px 10px;margin-top:2px;
+  display:flex;align-items:center;gap:9px;
+}
+.rec-card .rv{font-size:18px;font-weight:600;color:var(--teal);line-height:1.1}
+.rec-card .rl{font-size:10.5px;color:var(--mute);margin-top:2px}
+.chat-foot{
+  position:absolute;left:0;right:0;bottom:0;padding:8px 12px 20px;background:#fff;border-top:1px solid var(--line-2);
+  display:flex;align-items:center;gap:8px;
+}
+.chat-foot .tool{width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);flex:0 0 auto}
+.chat-foot .tool .i{width:20px;height:20px}
+.chat-input{
+  flex:1;min-width:0;height:36px;background:#FBF3E2;border-radius:8px;padding:0 10px;border:0;outline:0;
+  font-size:16px;font-family:inherit;color:var(--ink);
+}
+.chat-input::placeholder{font-size:13px;color:#A6927B}
+.send{width:52px;height:36px;border-radius:8px;background:var(--teal);color:#fff;font-size:13px;font-weight:600;flex:0 0 auto}
+
+/* 我的 */
+.mine-top{background:#fff;padding:28px 16px 18px;text-align:left}
+.mine-id{display:flex;gap:13px;align-items:center}
+.mine-id .ava{width:54px;height:54px;font-size:19px}
+.mine-nm{font-size:19px;font-weight:600;line-height:1.3}
+.mine-sub{font-size:11.5px;color:var(--mute);margin-top:4px}
+.qr-card{
+  margin:14px 16px 0;background:#fff;border:1px solid var(--line-2);border-radius:14px;padding:16px;
+  display:flex;gap:16px;align-items:center;
+}
+.qr-card svg{width:96px;height:96px;flex:0 0 auto}
+.qr-txt{flex:1;min-width:0}
+.qr-txt h4{font-size:13.5px;margin-bottom:4px}
+.qr-txt p{font-size:11.5px;color:var(--mute);line-height:1.6}
+.qr-btn{margin-top:8px;font-size:11.5px;color:var(--teal);display:inline-flex;align-items:center;gap:4px;min-height:30px}
+.qr-btn .i{width:13px;height:13px}
+.serv{margin:10px 16px 0;background:#fff;border-radius:12px;border:1px solid var(--line-2);padding:12px 14px}
+.serv-h{display:flex;justify-content:space-between;align-items:center}
+.serv-h h4{font-size:13.5px}
+.serv-h .st{font-size:11px;color:var(--teal);display:flex;align-items:center;gap:5px}
+.dotlive{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(183,107,58,.16)}
+.serv-times{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.serv-times .d{text-align:center;font-size:10.5px;color:var(--mute);background:#FCF4E4;border-radius:7px;padding:7px 0 0}
+.serv-times .d.on{color:var(--teal);font-weight:600;background:var(--mint)}
+.serv-times .b{display:block;height:3px;border-radius:2px;background:#EBDFC7;margin:6px 5px 8px}
+.serv-times .d.on .b{background:var(--teal)}
+.serv-note{font-size:11px;color:var(--mute);margin-top:10px;padding-top:9px;border-top:1px solid var(--line-2)}
+.menu{margin:10px 16px 0;background:#fff;border-radius:12px;border:1px solid var(--line-2);overflow:hidden}
+.mrow{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:50px;width:100%;text-align:left;border-bottom:1px solid var(--line-2)}
+.mrow:last-child{border-bottom:0}
+.mrow .i{width:18px;height:18px;color:var(--teal)}
+.mrow span{flex:1;font-size:13px}
+.mrow .r{color:var(--mute);font-size:11.5px}
+.mrow .chev{width:14px;height:14px;color:#BFA98D}
+.mrow.danger span{color:var(--alert)}
+.mrow.danger .i{color:var(--alert)}
+
+/* 登录 */
+.login{
+  min-height:100%;background:linear-gradient(168deg,#FBEBCF 0%,#F7D9AE 48%,#EFC08C 100%);
+  color:#4A3321;padding:34px 24px 26px;
+  display:flex;flex-direction:column;justify-content:center;position:relative;
+}
+.login::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(120,80,45,.05));
+}
+.login>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;position:absolute;top:34px;left:24px;margin:0}
+.brand .mk{
+  width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;border:1px solid rgba(120,80,45,.2);
+}
+.brand .mk svg{width:19px;height:19px;stroke:#B76B3A;fill:none;stroke-width:1.6}
+.brand-t{font-size:13px;line-height:1.3}
+.brand-t b{display:block;font-size:14px;font-weight:600}
+.brand-t span{font-size:10.5px;opacity:.7}
+.login h2{font-size:26px;font-weight:600;line-height:1.3;letter-spacing:0;margin-top:0}
+.login .sub{font-size:12.5px;opacity:.75;margin-top:7px}
+.lform{margin-top:32px;display:flex;flex-direction:column;gap:12px}
+.lfield{
+  display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.62);
+  border:1px solid rgba(140,95,55,.22);border-radius:10px;height:48px;padding:0 13px;
+}
+.lfield .pre{font-size:13px;opacity:.85;padding-right:10px;border-right:1px solid rgba(255,255,255,.22);flex:0 0 auto}
+.lfield input{
+  flex:1;min-width:0;background:none;border:0;outline:0;color:#3E2C1E;font-size:16px;font-family:inherit;padding:0;
+}
+.lfield input::placeholder{color:rgba(70,48,31,.45);font-size:13px}
+.lfield .code-btn{
+  flex:0 0 auto;font-size:11.5px;color:#94502F;border:1px solid rgba(150,95,50,.35);
+  border-radius:7px;padding:5px 9px;min-height:28px;background:rgba(255,255,255,.6);
+}
+.login-btn{
+  margin-top:8px;height:48px;border-radius:10px;background:var(--teal);color:#fff;
+  box-shadow:0 8px 18px -10px rgba(150,90,45,.7);
+  font-size:15px;font-weight:600;
+}
+.agree{display:flex;gap:7px;align-items:flex-start;font-size:10.5px;opacity:.72;line-height:1.6;margin-top:4px}
+.agree .box{width:13px;height:13px;border-radius:3px;border:1px solid rgba(255,255,255,.5);flex:0 0 auto;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.agree .box.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.agree .box svg{width:9px;height:9px;stroke:currentColor;stroke-width:2;fill:none}
+.login-note{margin-top:auto;padding-top:22px;font-size:11px;line-height:1.8;opacity:.62}
+.login-note p{font-size:11px}
+.login-foot{padding-top:18px;display:flex;justify-content:space-between;font-size:11px;opacity:.55}
+.login-foot a{text-decoration:none}
+
+/* toast */
+.toast{
+  position:absolute;left:50%;bottom:96px;transform:translate(-50%,8px);z-index:60;
+  background:rgba(58,40,26,.92);color:#fff;font-size:12px;padding:9px 14px;border-radius:8px;
+  max-width:76%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  line-height:1.5;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 健康记录 */
+.metric-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 16px}
+.metric-tabs button{
+  background:#fff;border:1px solid var(--line-2);border-radius:9px;padding:10px 2px;font-size:11.5px;
+  color:var(--ink-2);min-height:56px;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.metric-tabs button .i{width:17px;height:17px;color:var(--teal)}
+.metric-tabs button[aria-selected="true"]{background:var(--mint);border-color:#E7C7A2;color:var(--teal);font-weight:600}
+.time-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+.val-input{
+  margin:8px 16px 0;background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;display:flex;align-items:baseline;gap:8px;
+}
+.val-input input{
+  flex:1;min-width:0;border:0;outline:0;font-size:28px;font-weight:600;font-family:inherit;color:var(--ink);
+  padding:0;background:none;
+}
+.val-input .u{font-size:12px;color:var(--mute);flex:0 0 auto}
+.val-input input::placeholder{font-size:14px;color:#A08B72;font-weight:400}
+.val-input .ref{font-size:10.5px;color:var(--mute);display:block;margin-top:2px;font-weight:400}
+.records{margin:0 16px}
+.records li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:12px}
+.records .rv{font-weight:600;font-size:13px}
+.records .rv.hi{color:var(--alert)}
+
+/* 转诊 / 会诊 / 统计 */
+.rcard{background:#fff;border-radius:12px;border:1px solid var(--line-2);margin:0 16px 9px;padding:12px 13px}
+.rc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rc-type{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--amber-bg);color:var(--amber)}
+.rc-type.dn{background:var(--mint);color:var(--teal)}
+.rc-type.md{background:#F7E3D6;color:#9C5137}
+.rc-st{font-size:10.5px;color:var(--mute)}
+.rc-route{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);margin:4px 0 6px;flex-wrap:wrap}
+.rc-route .ar{color:var(--mute)}
+.rc-route b{font-weight:500;color:var(--ink)}
+.rc-b{font-size:11.5px;color:var(--mute);line-height:1.6}
+.rc-ops{display:flex;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line-2)}
+.rc-ops button{flex:1;min-height:34px;border-radius:8px;font-size:12px;border:1px solid var(--line);color:var(--ink-2)}
+.rc-ops button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:500}
+.rc-ops button.wide{flex:1 1 100%}
+.rc-type.ok{background:#FAE8CD;color:#8A6135}
+.head-act{
+  flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--teal);background:#fff;
+  border:1px solid #E7C7A2;border-radius:8px;padding:0 10px;min-height:32px;display:inline-flex;align-items:center;gap:4px;
+}
+.head-act .i{width:14px;height:14px}
+.stat-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px}
+.stat-3 .b{background:#fff;border:1px solid var(--line-2);border-radius:11px;padding:11px 10px}
+.stat-3 .num{font-size:20px;font-weight:600;line-height:1.2;display:block}
+.stat-3 .lab{font-size:10.5px;color:var(--mute);margin-top:2px;display:block}
+.bars{margin:0 16px;background:#fff;border-radius:12px;border:1px solid var(--line-2);padding:14px 12px 10px}
+.bars-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.bars-h h4{font-size:12.5px}
+.legend{display:flex;gap:10px;font-size:10px;color:var(--mute)}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px;vertical-align:1px}
+.bar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:96px}
+.bar-g{display:flex;gap:2px;align-items:flex-end;height:100%;position:relative}
+.bar{width:50%;border-radius:3px 3px 0 0;background:var(--teal);min-height:3px;position:relative}
+.bar.b2{background:#ECC9A5}
+.bar .v{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--ink-2);white-space:nowrap}
+.bar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:7px;font-size:9.5px;color:var(--mute);text-align:center}
+.rank{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2)}
+.rank-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px}
+.rank-row span:first-child{width:56px;flex:0 0 auto;color:var(--ink-2)}
+.rank-bar{flex:1;height:6px;border-radius:3px;background:#FBF4E4;overflow:hidden}
+.rank-bar i{display:block;height:100%;border-radius:3px;background:#D69B6B}
+.rank-row b{width:26px;text-align:right;font-weight:600;font-size:11px;color:var(--ink)}
+
+/* 随访表单 */
+.vq{background:#fff;border-radius:12px;border:1px solid var(--line-2);margin:0 16px 9px;padding:13px 14px}
+.vq-n{font-size:12.5px;font-weight:600;line-height:1.5;margin-bottom:9px}
+.vq-n span{color:var(--alert);margin-left:2px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{font-size:12px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);min-height:34px}
+.opt[aria-pressed="true"]{border-color:var(--teal);background:var(--mint);color:var(--teal);font-weight:500}
+.vq input.line{border:0;border-bottom:1px solid var(--line);width:100%;font-size:16px;font-family:inherit;padding:6px 0;outline:0;background:none}
+
+/* 空态 & 底部信息 */
+.empty{text-align:center;padding:40px 24px;color:var(--mute);font-size:12px}
+.foot-note{text-align:center;font-size:10px;color:#A6927B;padding:16px 0 4px}
+
+
+/* 选择患者 */
+.pt-row{
+  display:flex;align-items:center;gap:11px;width:calc(100% - 32px);margin:0 16px 8px;
+  padding:11px 14px;background:#fff;border:1px solid var(--line-2);border-radius:12px;text-align:left;
+}
+.pt-row:active{background:var(--paper-2)}
+.pt-b{flex:1;min-width:0}
+.pt-n{font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:6px}
+.pt-n .muted{font-size:11px;font-weight:400}
+.pt-s{font-size:11px;color:var(--mute);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-line{font-size:12px;color:var(--mute);margin:0 16px 16px}
+.load-more{text-align:center;font-size:11px;color:var(--mute);padding:4px 0 2px}
+.mfield{background:#fff;border:1px solid var(--line-2);border-radius:12px;margin:12px 16px 10px;padding:16px 15px 14px}
+.sel-wrap{position:relative;display:flex;align-items:center;border-bottom:1px solid var(--line-2);padding-bottom:9px}
+.sel-wrap select{
+  -webkit-appearance:none;appearance:none;width:100%;border:0;outline:0;background:none;
+  font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);padding:2px 26px 2px 0;
+}
+.sel-wrap select:invalid,.sel-wrap select option[value=""]{color:#A08B72}
+.sel-wrap .caret{position:absolute;right:2px;width:16px;height:16px;color:var(--mute);pointer-events:none}
+.mfield .big{display:flex;align-items:baseline;gap:8px;margin-top:14px}
+.mfield .big input{border:0;outline:0;background:none;font-family:inherit;font-size:26px;font-weight:600;color:var(--ink);width:100%;min-width:0}
+.mfield .big input::placeholder{font-size:14px;font-weight:400;color:#A08B72}
+.mfield .unit{flex:0 0 auto;font-size:12px;color:var(--mute)}
+.mfield .ref{font-size:10.5px;color:var(--mute);margin-top:5px}
+.mfield label{display:block;font-size:11px;color:var(--mute);margin-bottom:6px}
+.mpair{display:flex;gap:16px}
+.mpair .col{flex:1;min-width:0}
+.mpair input{width:100%;border:0;border-bottom:1px solid var(--line-2);background:none;outline:0;font-family:inherit;font-size:19px;font-weight:600;color:var(--ink);padding:2px 0 8px}
+.mpair input::placeholder{font-size:13px;font-weight:400;color:#A08B72}
+.bmi-row{display:flex;align-items:baseline;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line-2)}
+.bmi-row b{font-size:24px;line-height:1.1}
+.bmi-row .ref{margin:0}
+
+.sched{background:#fff;border:1px solid var(--line-2);border-radius:12px;margin:0 16px;overflow:hidden}
+.srow{display:flex;width:100%;align-items:center;gap:10px;padding:12px 13px;text-align:left;border-bottom:1px solid var(--line-2);font-size:12.5px;min-height:46px}
+.srow:last-child{border-bottom:0}
+.srow .t{flex:0 0 40px;color:var(--mute);font-size:11.5px}
+.srow .n{flex:1;min-width:0;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .tag{flex:0 0 auto;font-size:10.5px;padding:2px 6px;border-radius:4px;background:var(--blue-bg);color:var(--blue);font-weight:600}
+.srow .tag.live{background:var(--mint);color:var(--teal)}
+
+.rp{display:flex;gap:8px;margin:0 16px 8px}
+.rp button{flex:1;min-height:36px;border-radius:9px;border:1px solid var(--line-2);background:#fff;font-size:12.5px;color:var(--ink-2)}
+.rp button[aria-pressed="true"]{background:var(--mint);border-color:#E7C7A2;color:var(--teal);font-weight:600}
+.rp-cap{display:flex;justify-content:space-between;align-items:center;margin:0 16px 12px;font-size:11px;color:var(--mute)}
+.sfield-row{display:flex;gap:10px}
+.bar-grid.dense .v{display:none}
+
+.room-msgs{display:flex;flex-direction:column;gap:9px;margin-top:14px;max-height:32vh;overflow-y:auto;padding-bottom:6px}
+.room-msg{max-width:88%;background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.6}
+.room-msg .who{font-size:10.5px;color:var(--mute);margin-bottom:3px}
+.room-msg.me{align-self:flex-end;background:var(--mint);border-color:#E7C7A2}
+.room-input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:15px;color:var(--ink);padding:0 12px;outline:0}
+
+/* 转诊弹窗 */
+.mask{position:absolute;inset:0;background:rgba(58,40,26,.42);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:88%;
+  display:flex;flex-direction:column;background:var(--paper);border-radius:16px 16px 0 0;
+  transform:translateY(102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1);
+}
+.sheet.on{transform:none;visibility:visible}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 11px;border-bottom:1px solid var(--line-2)}
+.sheet-h h3{font-size:16px}
+.sheet-h button{width:30px;height:30px;display:grid;place-items:center;color:var(--mute)}
+.sheet-b{padding:14px 16px 18px;overflow-y:auto}
+.sheet-f{display:flex;gap:10px;padding:10px 16px 20px;border-top:1px solid var(--line-2);background:#fff}
+.sheet-f .cancel{flex:0 0 96px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-2);font-size:14px}
+.sheet-f .ok{flex:1;min-height:44px;border-radius:10px;background:var(--teal);color:#fff;font-size:15px;font-weight:600}
+.sfield{margin-bottom:13px}
+.sfield label{display:block;font-size:11px;color:var(--mute);margin-bottom:6px}
+.sfield select,.sfield input,.sfield textarea{
+  width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;
+  font-size:15px;color:var(--ink);padding:11px 12px;outline:0;
+}
+.sfield select{
+  -webkit-appearance:none;appearance:none;padding-right:36px;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23879C97' stroke-width='1.8'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:15px;
+}
+.sfield textarea{min-height:78px;resize:none;line-height:1.55;font-size:15px}
+.sfield textarea::placeholder{color:#A08B72}
+.drow{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:12px;line-height:1.6}
+.drow dt{flex:0 0 68px;color:var(--mute)}
+.drow dd{flex:1;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.drow:last-child{border-bottom:0}
+
+/* ============ 小程序外壳（手机边框） ============ */
+html,body{height:100%}
+body{
+  background:radial-gradient(120% 90% at 50% 0%,#F6EBD2 0%,#EADAB8 46%,#DCC49C 100%);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.phone{
+  position:relative;padding:13px;border-radius:50px;
+  background:linear-gradient(152deg,#8A6746 0%,#6B4C2F 40%,#54391F 78%,#472F19 100%);
+  box-shadow:
+    0 48px 84px -34px rgba(70,45,22,.6),
+    0 12px 26px -14px rgba(70,45,22,.4),
+    0 0 0 1px rgba(52,34,18,.55),
+    inset 0 1px 0 rgba(255,238,214,.45),
+    inset 0 -4px 10px rgba(30,18,8,.45);
+}
+/* 边框上的听筒/摄像头与侧键 */
+.phone::before{
+  content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:66px;height:4px;border-radius:3px;background:rgba(255,236,208,.34);
+}
+.phone .k{position:absolute;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,#E3CDA9,#C3A67C);
+  box-shadow:inset 0 0 0 1px rgba(120,80,45,.16);}
+.phone .k.v{left:-3px;top:150px;height:52px}
+.phone .k.p{left:-3px;top:216px;height:34px}
+.phone .k.r{right:-3px;top:186px;height:76px}
+.app{
+  position:relative;width:375px;height:812px;
+  border-radius:38px;background:var(--paper);overflow:hidden;isolation:isolate;
+  box-shadow:0 0 0 1px rgba(46,30,14,.55), inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 26px rgba(120,80,45,.10);
+}
+@media (max-height:864px){ .phone{transform:scale(.95);transform-origin:center} }
+@media (max-height:800px){ .phone{transform:scale(.88);transform-origin:center} }
+@media (max-height:740px){ .phone{transform:scale(.8);transform-origin:center} }
+/* 真机 / 窄屏：去掉边框，铺满全屏 */
+@media (max-width:420px){
+  body{background:var(--paper)}
+  .phone{padding:0;border-radius:0;background:none;box-shadow:none;transform:none}
+  .phone::before,.phone .k{display:none}
+  .app{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+}</style>
+</head>
+<body>
+<div class="phone">
+  <span class="k v"></span><span class="k p"></span><span class="k r"></span>
+<div class="app" id="app" data-scr="home">
+
+
+        <!-- ===== 登录 ===== -->
+        <section class="scr" data-scr="login">
+          <div class="scr-body" style="padding:0">
+            <div class="login">
+              <div class="brand">
+                <div class="mk"><svg viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg></div>
+              </div>
+              <h2>手机号登录</h2>
+              <div class="lform">
+                <div class="lfield">
+                  <span class="pre">+86</span>
+                  <input id="loginPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" value="13800006621">
+                </div>
+                <div class="lfield">
+                  <input id="loginCode" type="tel" inputmode="numeric" maxlength="6" placeholder="短信验证码">
+                  <button class="code-btn" id="codeBtn">获取验证码</button>
+                </div>
+                <button class="login-btn" data-go="home">登 录</button>
+                <div class="agree">
+                  <button class="box on" id="agreeBox" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button>
+                  <span>已阅读并同意《用户服务协议》与《个人信息保护政策》，仅用于诊疗与管理业务</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 首页 ===== -->
+        <section class="scr on" data-scr="home">
+          <div class="scr-body" style="padding:0 0 84px">
+            <div class="home-top">
+              <div class="ht-row">
+                <div class="idcard">
+                  <div class="ava">李</div>
+                  <div>
+                    <p class="ht-hi">上午好，李国强</p>
+                    <p class="ht-sub">主治医师 · 内分泌科</p>
+                    <p class="ht-org">屏南县人民医院 · 慢病与肿瘤管理团队</p>
+                  </div>
+                </div>
+                <button class="iconbtn" data-toast="暂无待读的系统通知" aria-label="通知">
+                  <svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="stats">
+              <button class="stat" data-go="patients"><span class="num">328</span><span class="lab">管理患者</span></button>
+              <button class="stat" data-go="patients"><span class="num">12</span><span class="lab">今日建档</span></button>
+              <button class="stat" data-go="visits"><span class="num">45</span><span class="lab">今日随访</span></button>
+            </div>
+
+            <div class="sec-h"><h3>快捷功能</h3></div>
+            <div class="quick">
+              <button class="qt" data-go="pick">
+                <span class="qi"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M8 11h6M8 15h4M8 7h3"/></svg></span>
+                <span>健康记录</span>
+              </button>
+              <button class="qt" data-go="referral">
+                <span class="qi"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
+                <span>双向转诊</span><span class="n">3</span>
+              </button>
+              <button class="qt" data-go="mdt">
+                <span class="qi"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="10" r="2.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14 14.4c2.4 0 4.4 1.5 4.4 4.6"/></svg></span>
+                <span>MDT 会诊</span><span class="n">2</span>
+              </button>
+              <button class="qt" data-go="stats">
+                <span class="qi"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></span>
+                <span>工作统计</span>
+              </button>
+            </div>
+
+            <div class="sec-h"><h3>待办事项</h3></div>
+            <div class="seg" data-seg="home">
+              <button aria-selected="true" data-panel="v1">今日随访 <b>8</b></button>
+              <button aria-selected="false" data-panel="v2">指标异常 <b>3</b></button>
+            </div>
+            <div class="panel on" data-panel="v1">
+              <ul class="tasks">
+                <li>
+                  <div class="tk-main"><p class="tk-t">林淑芬 · 糖尿病并发症评估</p><p class="tk-s">今日 14:00 到期 · 量表问卷 · 责任医师 李国强</p></div>
+                  <button class="btn-s solid" data-go="visitform">去随访</button>
+                </li>
+                <li>
+                  <div class="tk-main"><p class="tk-t">黄秀英 · 高血压随访</p><p class="tk-s">今日 16:30 到期 · 电话随访</p></div>
+                  <button class="btn-s solid" data-go="visitform">去随访</button>
+                </li>
+                <li>
+                  <div class="tk-main"><p class="tk-t">陈国平 · 肺癌术后 1 月随访</p><p class="tk-s">昨日已逾期 · 量表问卷</p></div>
+                  <button class="btn-s" data-go="visitform">补访</button>
+                </li>
+                <li>
+                  <div class="tk-main"><p class="tk-t">郑丽娟 · 慢阻肺吸入装置教学</p><p class="tk-s">今日 18:00 到期 · 患教下发</p></div>
+                  <button class="btn-s" data-go="visitform">去随访</button>
+                </li>
+              </ul>
+            </div>
+            <div class="panel" data-panel="v2">
+              <ul class="tasks">
+                <li>
+                  <div class="tk-main"><p class="tk-t">林淑芬 · 空腹血糖 11.8 mmol/L</p><p class="tk-s red">高于目标 7.0，采集于今日 06:40 · <b>居家</b></p></div>
+                  <button class="btn-s solid" data-go="abnormal">处理</button>
+                </li>
+                <li>
+                  <div class="tk-main"><p class="tk-t">黄秀英 · 血压 168/98 mmHg</p><p class="tk-s red">高于目标 140/90，采集于昨日 21:10 · 居家</p></div>
+                  <button class="btn-s solid" data-go="abnormal">处理</button>
+                </li>
+                <li>
+                  <div class="tk-main"><p class="tk-t">罗桂香 · eGFR 38 mL/min</p><p class="tk-s red">低于参考 90，检验于 11-25 · 院内 LIS</p></div>
+                  <button class="btn-s solid" data-go="abnormal">处理</button>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===== 选择患者（健康记录） ===== -->
+        <section class="scr" data-scr="pick">
+          <div class="scr-body" id="pickBody" style="padding:0 0 20px">
+            <div class="page-head">
+              <button class="back" data-go="home" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>选择患者</h2>
+            </div>
+            <div class="search">
+              <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+              <input id="pickSearch" placeholder="搜索姓名 / 手机号" aria-label="搜索患者">
+            </div>
+            <div class="sec-h"><h3>全部患者</h3><span class="hint" id="pickCount">共 328 位在管患者</span></div>
+            <div id="pickList">
+              <button class="pt-row" data-go="record" data-pt="0">
+                <span class="ava sm" style="background:#F3E4D9;color:#8C5A3C">林</span>
+                <span class="pt-b">
+                  <span class="pt-n">林淑芬<span class="muted">女 · 62 岁</span></span>
+                  <span class="pt-s">糖尿病 · 住院 11-20 · 138****6621</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="1">
+                <span class="ava sm" style="background:#F6E6DD;color:#9C6146">黄</span>
+                <span class="pt-b">
+                  <span class="pt-n">黄秀英<span class="muted">女 · 74 岁</span></span>
+                  <span class="pt-s">高血压 2 级 · 门诊 · 137****4417</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="2">
+                <span class="ava sm" style="background:#F3EAD2;color:#8A6636">陈</span>
+                <span class="pt-b">
+                  <span class="pt-n">陈国平<span class="muted">男 · 68 岁</span></span>
+                  <span class="pt-s">肺癌术后 · 住院 09-15 · 139****2083</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="3">
+                <span class="ava sm" style="background:#F4EAD3;color:#7C5F2C">罗</span>
+                <span class="pt-b">
+                  <span class="pt-n">罗桂香<span class="muted">女 · 66 岁</span></span>
+                  <span class="pt-s">慢性肾脏病 · 门诊 · 135****9076</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="4">
+                <span class="ava sm" style="background:#F8EFDB;color:#8A6135">吴</span>
+                <span class="pt-b">
+                  <span class="pt-n">吴建明<span class="muted">男 · 59 岁</span></span>
+                  <span class="pt-s">结直肠癌 · 住院 07-12 · 136****5528</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="5">
+                <span class="ava sm" style="background:#F2E9DE;color:#8A6A3F">郑</span>
+                <span class="pt-b">
+                  <span class="pt-n">郑丽娟<span class="muted">女 · 55 岁</span></span>
+                  <span class="pt-s">慢阻肺 · 门诊 · 133****7719</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="6">
+                <span class="ava sm" style="background:#F5E6DA;color:#94502F">王</span>
+                <span class="pt-b">
+                  <span class="pt-n">王建华<span class="muted">男 · 71 岁</span></span>
+                  <span class="pt-s">糖尿病 · 门诊 · 159****3021</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="7">
+                <span class="ava sm" style="background:#F3E7E2;color:#8E5243">李</span>
+                <span class="pt-b">
+                  <span class="pt-n">李凤兰<span class="muted">女 · 68 岁</span></span>
+                  <span class="pt-s">高血压 2 级 · 住院 03-06 · 158****8817</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="8">
+                <span class="ava sm" style="background:#FAE6C8;color:#A9612F">张</span>
+                <span class="pt-b">
+                  <span class="pt-n">张秀珍<span class="muted">女 · 63 岁</span></span>
+                  <span class="pt-s">糖尿病 · 门诊 · 150****6632</span>
+                </span>
+              </button>
+              <button class="pt-row" data-go="record" data-pt="9">
+                <span class="ava sm" style="background:#EBF1F2;color:#45636F">刘</span>
+                <span class="pt-b">
+                  <span class="pt-n">刘志强<span class="muted">男 · 57 岁</span></span>
+                  <span class="pt-s">冠心病 · 门诊 · 187****2250</span>
+                </span>
+              </button>
+            </div>
+            <p class="load-more" id="pickMore">上拉加载更多</p>
+          </div>
+        </section>
+
+        <!-- ===== 健康记录（患者监测记录） ===== -->
+        <section class="scr" data-scr="record">
+          <div class="scr-body" style="padding:0 0 24px">
+            <div class="page-head">
+              <button class="back" data-go="pick" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>健康记录</h2>
+            </div>
+            <p class="pt-line" id="rcLine">林淑芬 · 女 · 62 岁 · 糖尿病 · 住院 11-20</p>
+
+            <div class="sec-h"><h3>指标类型</h3></div>
+            <div class="metric-tabs" id="metricTabs">
+              <button data-metric="glucose" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l2-5 3 10 2.5-5h6.5"/></svg>血糖</button>
+              <button data-metric="bp" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 4s5 6 5 9.5A5 5 0 0 1 7 13.5C7 10 12 4 12 4z"/></svg>血压</button>
+              <button data-metric="bmi" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h1.5l1.5-3 2 6 1.5-3h1.5"/></svg>BMI</button>
+              <button data-metric="a1c" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M9 16v3M15 16v3"/></svg>糖化</button>
+            </div>
+
+            <div class="mfield" data-metric-panel="glucose">
+              <label for="vGlucosePeriod">记录时段</label>
+              <div class="sel-wrap">
+                <select id="vGlucosePeriod" aria-label="记录时段">
+                  <option value="">请选择时段</option>
+                  <option>凌晨</option>
+                  <option>空腹</option>
+                  <option>早餐后</option>
+                  <option>午餐前</option>
+                  <option>午餐后</option>
+                  <option>晚餐前</option>
+                  <option>晚餐后</option>
+                  <option>睡前</option>
+                  <option>随机血糖</option>
+                </select>
+                <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+              <div class="big"><input id="vGlucose" inputmode="decimal" placeholder="请输入血糖值" aria-label="血糖值"><span class="unit">mmol/L</span></div>
+              <p class="ref">目标 4.4 – 7.0 mmol/L</p>
+            </div>
+
+            <div class="mfield" data-metric-panel="bp" hidden>
+              <div class="mpair">
+                <div class="col"><label for="vSys">收缩压（mmHg）</label><input id="vSys" inputmode="numeric" placeholder="如 132"></div>
+                <div class="col"><label for="vDia">舒张压（mmHg）</label><input id="vDia" inputmode="numeric" placeholder="如 84"></div>
+              </div>
+              <p class="ref">目标 &lt; 140 / 90 mmHg</p>
+            </div>
+
+            <div class="mfield" data-metric-panel="bmi" hidden>
+              <div class="mpair">
+                <div class="col"><label for="vHt">身高（cm）</label><input id="vHt" inputmode="decimal" placeholder="如 168"></div>
+                <div class="col"><label for="vWt">体重（kg）</label><input id="vWt" inputmode="decimal" placeholder="如 57.4"></div>
+              </div>
+              <div class="bmi-row"><span class="unit">BMI</span><b id="bmiOut">—</b><span class="unit">kg/m²</span><span class="ref">目标 18.5 – 23.9</span></div>
+            </div>
+
+            <div class="mfield" data-metric-panel="a1c" hidden>
+              <div class="big"><input id="vA1c" inputmode="decimal" placeholder="请输入糖化血红蛋白" aria-label="糖化血红蛋白"><span class="unit">%</span></div>
+              <p class="ref">目标 &lt; 7.0 %</p>
+            </div>
+
+            <div class="form" style="margin-top:10px">
+              <div class="frow">
+                <label for="rcTime">测量时间</label>
+                <input id="rcTime" aria-label="测量时间" value="2026-11-27 09:41">
+                <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+              </div>
+            </div>
+
+            <button class="submit" id="rcSubmit">提交记录</button>
+
+            <div class="sec-h"><h3>最近记录</h3><span class="hint" id="rcRecentHint">最近 6 条</span></div>
+            <ul class="records" id="rcRecent">
+              <li><span class="muted">11-26 06:35 · 空腹</span><span class="rv hi">9.6 ↑</span></li>
+              <li><span class="muted">11-25 06:50 · 空腹</span><span class="rv">7.2</span></li>
+              <li><span class="muted">11-24 19:20 · 晚餐后</span><span class="rv hi">12.4 ↑</span></li>
+              <li><span class="muted">11-23 06:44 · 空腹</span><span class="rv">6.8</span></li>
+              <li><span class="muted">11-22 06:30 · 空腹</span><span class="rv hi">8.1 ↑</span></li>
+              <li><span class="muted">11-21 19:15 · 晚餐后</span><span class="rv hi">10.2 ↑</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ===== 双向转诊 ===== -->
+        <section class="scr" data-scr="referral">
+          <div class="scr-body" style="padding:0 0 24px">
+            <div class="page-head">
+              <button class="back" data-go="home" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>双向转诊</h2>
+              <button class="head-act" data-sheet="new"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>发起</button>
+            </div>
+
+            <div class="seg" data-seg="ref" style="margin-bottom:14px">
+              <button aria-selected="true" data-panel="r1">转入 <b id="cntIn">3</b></button>
+              <button aria-selected="false" data-panel="r2">转出 <b id="cntOut">2</b></button>
+              <button aria-selected="false" data-panel="r3">已完成</button>
+            </div>
+
+            <div class="panel on" data-panel="r1" id="refIn"></div>
+            <div class="panel" data-panel="r2" id="refOut"></div>
+            <div class="panel" data-panel="r3" id="refDone"></div>
+          </div>
+        </section>
+
+        <!-- ===== MDT 会诊 ===== -->
+        <section class="scr" data-scr="mdt">
+          <div class="scr-body" style="padding:0 0 24px">
+            <div class="page-head">
+              <button class="back" data-go="home" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>MDT 会诊</h2>
+              <button class="head-act" data-sheet="mdt"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>发起</button>
+            </div>
+
+            <div class="seg" data-seg="mdt" style="margin-bottom:14px" id="mdtSeg">
+              <button aria-selected="true" data-panel="m1">进行中 <b id="cntLive">1</b></button>
+              <button aria-selected="false" data-panel="m2">待开始 <b id="cntWait">2</b></button>
+              <button aria-selected="false" data-panel="m3">已结束</button>
+            </div>
+
+            <div class="panel on" data-panel="m1" id="mdtLive"></div>
+            <div class="panel" data-panel="m2" id="mdtWaitWrap">
+              <div id="mdtWait"></div>
+              <div class="sec-h" style="margin-top:16px"><h3>今日会诊安排</h3><span class="hint" id="schedHint">共 3 场</span></div>
+              <div class="sched" id="mdtSched"></div>
+            </div>
+            <div class="panel" data-panel="m3" id="mdtDone"></div>
+          </div>
+        </section>
+
+        <!-- ===== 工作统计 ===== -->
+        <section class="scr" data-scr="stats">
+          <div class="scr-body" style="padding:0 0 24px">
+            <div class="page-head">
+              <button class="back" data-go="home" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>工作统计</h2>
+              <span class="muted" style="font-size:11px">李国强</span>
+            </div>
+
+            <div class="rp" id="statRange">
+              <button data-range="7" aria-pressed="true">近 7 天</button>
+              <button data-range="30" aria-pressed="false">近 30 天</button>
+              <button data-range="custom" aria-pressed="false">自定义</button>
+            </div>
+            <p class="rp-cap"><span id="statSpan">11-21 至 11-27 · 共 7 天</span><span id="statGran">按日汇总</span></p>
+
+            <div id="statBody">
+              <div class="stat-3">
+                <div class="b"><span class="num">328</span><span class="lab">在管患者</span></div>
+                <div class="b"><span class="num" id="stNew">27</span><span class="lab">期间建档</span></div>
+                <div class="b"><span class="num" id="stFollow">81</span><span class="lab">随访完成</span></div>
+              </div>
+
+              <div class="bars" style="margin-top:14px">
+                <div class="bars-h">
+                  <h4 id="stChartTitle">每日工作量</h4>
+                  <div class="legend"><span><i style="background:#B76B3A"></i>随访</span><span><i style="background:#ECC9A5"></i>建档</span></div>
+                </div>
+                <div class="bar-grid" id="stBars"><div class="bar-g"><span class="bar" style="height:39%"><span class="v">9</span></span><span class="bar b2" style="height:18%"></span></div><div class="bar-g"><span class="bar" style="height:57%"><span class="v">13</span></span><span class="bar b2" style="height:13%"></span></div><div class="bar-g"><span class="bar" style="height:61%"><span class="v">14</span></span><span class="bar b2" style="height:26%"></span></div><div class="bar-g"><span class="bar" style="height:31%"><span class="v">7</span></span><span class="bar b2" style="height:9%"></span></div><div class="bar-g"><span class="bar" style="height:92%"><span class="v">21</span></span><span class="bar b2" style="height:18%"></span></div><div class="bar-g"><span class="bar" style="height:39%"><span class="v">9</span></span><span class="bar b2" style="height:13%"></span></div><div class="bar-g"><span class="bar" style="height:35%"><span class="v">8</span></span><span class="bar b2" style="height:22%"></span></div></div>
+                <div class="bar-days" id="stDays"><span>11-21</span><span>11-22</span><span>11-23</span><span>11-24</span><span>11-25</span><span>11-26</span><span>今日</span></div>
+                <div class="rank">
+                  <p class="muted" style="font-size:11px;margin-bottom:8px">在管患者病种构成</p>
+                  <div class="rank-row"><span>糖尿病</span><span class="rank-bar"><i style="width:78%"></i></span><b>142</b></div>
+                  <div class="rank-row"><span>高血压</span><span class="rank-bar"><i style="width:56%"></i></span><b>101</b></div>
+                  <div class="rank-row"><span>冠心病</span><span class="rank-bar"><i style="width:24%"></i></span><b>43</b></div>
+                  <div class="rank-row"><span>慢阻肺</span><span class="rank-bar"><i style="width:15%"></i></span><b>27</b></div>
+                  <div class="rank-row"><span>肿瘤</span><span class="rank-bar"><i style="width:8%"></i></span><b>15</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 今日随访 ===== -->
+        <section class="scr" data-scr="visits">
+          <div class="scr-body" style="padding:0 0 28px">
+            <div class="page-head">
+              <button class="back" data-go="home" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>今日随访</h2>
+              <span class="muted" style="font-size:11px">8 项待处理</span>
+            </div>
+            <p class="muted" style="font-size:11.5px;margin:0 16px 12px">按到期时间排序，逾期标红</p>
+
+            <div class="rcard" style="border-left:3px solid var(--alert)">
+              <div class="rc-top"><span class="rc-type" style="background:var(--alert-bg);color:var(--alert)">已逾期 1 天</span><span class="rc-st">量表问卷</span></div>
+              <p style="font-size:14px;font-weight:600">陈国平 · 男 68 · 肺癌术后 1 月随访</p>
+              <p class="rc-b" style="margin-top:3px">患者端未提交 · 已完成 0/9 题 · 肿瘤防治系统</p>
+              <div class="rc-ops"><button data-toast="已复制问卷链接">下发提醒</button><button class="pri" data-go="visitform">填写随访</button></div>
+            </div>
+
+            <div class="rcard">
+              <div class="rc-top"><span class="rc-type dn">今日 14:00 到期</span><span class="rc-st">量表问卷</span></div>
+              <p style="font-size:14px;font-weight:600">林淑芬 · 女 62 · 糖尿病并发症评估</p>
+              <p class="rc-b" style="margin-top:3px">糖尿病并发症评估问卷 · 9 题 · 慢病管理系统</p>
+              <div class="rc-ops"><button data-toast="已复制问卷链接">下发提醒</button><button class="pri" data-go="visitform">填写随访</button></div>
+            </div>
+
+            <div class="rcard">
+              <div class="rc-top"><span class="rc-type dn">今日 16:30 到期</span><span class="rc-st">电话随访</span></div>
+              <p style="font-size:14px;font-weight:600">黄秀英 · 女 74 · 高血压随访</p>
+              <p class="rc-b" style="margin-top:3px">血压控制情况 + 用药依从性 · 3 题</p>
+              <div class="rc-ops"><button data-toast="已拨打 138****4417（演示）">拨打电话</button><button class="pri" data-go="visitform">填写随访</button></div>
+            </div>
+
+            <div class="rcard">
+              <div class="rc-top"><span class="rc-type dn">今日 18:00 到期</span><span class="rc-st">患教下发</span></div>
+              <p style="font-size:14px;font-weight:600">郑丽娟 · 女 55 · 慢阻肺吸入装置教学</p>
+              <p class="rc-b" style="margin-top:3px">推荐课程「噻托溴铵正确吸入」 · 待患者阅读</p>
+              <div class="rc-ops"><button data-toast="已重新推送患教课程">重新推送</button><button class="pri" data-go="visitform">填写随访</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 随访填写 ===== -->
+        <section class="scr" data-scr="visitform">
+          <div class="scr-body" style="padding:0 0 28px">
+            <div class="page-head">
+              <button class="back" data-go="visits" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2 style="font-size:16px">糖尿病并发症评估问卷</h2>
+            </div>
+            <div class="card" style="display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:12px">
+              <div class="ava sm">林</div>
+              <div style="flex:1;min-width:0">
+                <p style="font-size:13.5px;font-weight:600">林淑芬 <span class="muted" style="font-size:11px;font-weight:400">女 · 62 岁 · 糖尿病 8 年</span></p>
+                <p class="muted" style="font-size:11px;margin-top:2px">随访类型：量表问卷 · 计划日期 11-27</p>
+              </div>
+            </div>
+
+            <div class="vq">
+              <p class="vq-n">1. 最近一次空腹血糖（mmol/L）<span>*</span></p>
+              <input class="line" inputmode="decimal" value="11.8" aria-label="空腹血糖">
+              <p class="muted" style="font-size:10.5px;margin-top:6px">目标 4.4 – 7.0 · 已带入患者端最近一次记录</p>
+            </div>
+
+            <div class="vq">
+              <p class="vq-n">2. 近两周是否出现低血糖症状（心慌、出汗、手抖）<span>*</span></p>
+              <div class="opts">
+                <button class="opt" aria-pressed="true">无</button>
+                <button class="opt" aria-pressed="false">偶发（每月 1–2 次）</button>
+                <button class="opt" aria-pressed="false">频繁（每周 1 次以上）</button>
+              </div>
+            </div>
+
+            <div class="vq">
+              <p class="vq-n">3. 用药依从性<span>*</span></p>
+              <div class="opts">
+                <button class="opt" aria-pressed="false">规律服药</button>
+                <button class="opt" aria-pressed="true">偶尔漏服</button>
+                <button class="opt" aria-pressed="false">自行调整剂量</button>
+                <button class="opt" aria-pressed="false">已停药</button>
+              </div>
+            </div>
+
+            <div class="vq">
+              <p class="vq-n">4. 近期出现的并发症相关症状（可多选）</p>
+              <div class="opts" data-multi="true">
+                <button class="opt" aria-pressed="true">视物模糊</button>
+                <button class="opt" aria-pressed="true">双足麻木</button>
+                <button class="opt" aria-pressed="false">下肢水肿</button>
+                <button class="opt" aria-pressed="false">泡沫尿</button>
+                <button class="opt" aria-pressed="false">均无</button>
+              </div>
+            </div>
+
+            <div class="vq">
+              <p class="vq-n">5. 本次随访结论与处理建议</p>
+              <input class="line" placeholder="如：调整二甲双胍剂量，2 周后复查" aria-label="随访结论">
+            </div>
+
+            <button class="submit" data-toast="随访已提交，结果同步至 Web 端随访记录">提交随访结果</button>
+          </div>
+        </section>
+
+        <!-- ===== 指标异常 ===== -->
+        <section class="scr" data-scr="abnormal">
+          <div class="scr-body" style="padding:0 0 28px">
+            <div class="page-head">
+              <button class="back" data-go="home" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>指标异常</h2>
+              <span class="muted" style="font-size:11px"><span id="abnPending">5</span> 条待处理</span>
+            </div>
+            <div class="chips" data-filter="abn">
+              <button class="chip" data-cf="all" aria-pressed="true">全部 <span class="c" id="abnAllCnt">5</span></button>
+              <button class="chip" data-cf="glucose" aria-pressed="false">血糖</button>
+              <button class="chip" data-cf="bp" aria-pressed="false">血压</button>
+              <button class="chip" data-cf="renal" aria-pressed="false">肾功能</button>
+              <button class="chip" data-cf="critical" aria-pressed="false">危急值</button>
+            </div>
+
+            <div id="abnList"></div>
+          </div>
+        </section>
+
+        <!-- ===== 患者列表 ===== -->
+        <section class="scr" data-scr="patients">
+          <div class="scr-body" style="padding:0 0 84px">
+            <div class="page-head">
+              <h2>患者管理</h2>
+              <button class="hact" data-go="pnew" aria-label="新增患者"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <div class="search">
+              <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+              <input data-search placeholder="搜索患者姓名 / 手机号" aria-label="搜索患者">
+            </div>
+            <div class="chips" data-filter="pt">
+              <button class="chip" data-cf="all" aria-pressed="true">全部 <span class="c">328</span></button>
+              <button class="chip" data-cf="in" aria-pressed="false">住院 <span class="c">42</span></button>
+              <button class="chip" data-cf="out" aria-pressed="false">门诊 <span class="c">286</span></button>
+            </div>
+
+            <div class="plist">
+              <article class="pcard" data-f="in" data-card-go="pdetail">
+                <div class="pc-top">
+                  <div class="ava sm">林</div>
+                  <div class="pc-info">
+                    <div class="pc-name">林淑芬 <span class="sex">女 · 62 岁</span><span class="tag">糖尿病</span></div>
+                    <div class="pc-line"><span>138****6621</span><span class="st">住院 11-20</span></div>
+                  </div>
+                </div>
+                <div class="pc-meta"><span>纳入 2026-03-12</span><span>屏南县人民医院 · 内分泌科</span></div>
+                <div class="pc-ops">
+                  <button data-go="pdetail"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>详情</button>
+                  <button data-go="chat"><svg class="i" viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>沟通</button>
+                  <button data-go="visitform"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>随访</button>
+                  <button data-go="referral"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>转诊</button>
+                </div>
+              </article>
+
+              <article class="pcard" data-f="in" data-card-go="pdetail">
+                <div class="pc-top">
+                  <div class="ava sm" style="background:#F3EAD2;color:#8A6636">陈</div>
+                  <div class="pc-info">
+                    <div class="pc-name">陈国平 <span class="sex">男 · 68 岁</span><span class="tag tum">肺癌</span></div>
+                    <div class="pc-line"><span>139****2083</span><span class="st">住院 09-15</span></div>
+                  </div>
+                </div>
+                <div class="pc-meta"><span>纳入 2026-09-15</span><span>屏南县人民医院 · 肿瘤科</span></div>
+                <div class="pc-ops">
+                  <button data-go="pdetail"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>详情</button>
+                  <button data-go="chat"><svg class="i" viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>沟通</button>
+                  <button data-go="visitform"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>随访</button>
+                  <button data-go="referral"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>转诊</button>
+                </div>
+              </article>
+
+              <article class="pcard" data-f="out" data-card-go="pdetail">
+                <div class="pc-top">
+                  <div class="ava sm" style="background:#F3E3D3;color:#8A5522">黄</div>
+                  <div class="pc-info">
+                    <div class="pc-name">黄秀英 <span class="sex">女 · 74 岁</span><span class="tag">高血压</span><span class="tag">冠心病</span></div>
+                    <div class="pc-line"><span>137****4417</span><span class="st">门诊</span></div>
+                  </div>
+                </div>
+                <div class="pc-meta"><span>纳入 2025-11-28</span><span>屏南县人民医院 · 心内科</span></div>
+                <div class="pc-ops">
+                  <button data-go="pdetail"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>详情</button>
+                  <button data-go="chat"><svg class="i" viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>沟通</button>
+                  <button data-go="visitform"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>随访</button>
+                  <button data-go="referral"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>转诊</button>
+                </div>
+              </article>
+
+              <article class="pcard" data-f="out" data-card-go="pdetail">
+                <div class="pc-top">
+                  <div class="ava sm" style="background:#F4EAD3;color:#7C5F2C">罗</div>
+                  <div class="pc-info">
+                    <div class="pc-name">罗桂香 <span class="sex">女 · 66 岁</span><span class="tag">慢性肾脏病</span></div>
+                    <div class="pc-line"><span>135****9076</span><span class="st">门诊</span></div>
+                  </div>
+                </div>
+                <div class="pc-meta"><span>纳入 2026-01-09</span><span>屏南县双溪镇卫生院</span></div>
+                <div class="pc-ops">
+                  <button data-go="pdetail"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>详情</button>
+                  <button data-go="chat"><svg class="i" viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>沟通</button>
+                  <button data-go="visitform"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>随访</button>
+                  <button data-go="referral"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>转诊</button>
+                </div>
+              </article>
+
+              <article class="pcard" data-f="in" data-card-go="pdetail">
+                <div class="pc-top">
+                  <div class="ava sm" style="background:#F3EAD2;color:#8A6636">吴</div>
+                  <div class="pc-info">
+                    <div class="pc-name">吴建明 <span class="sex">男 · 59 岁</span><span class="tag tum">结直肠癌</span></div>
+                    <div class="pc-line"><span>136****1129</span><span class="st">住院 21-03</span></div>
+                  </div>
+                </div>
+                <div class="pc-meta"><span>纳入 2026-10-21</span><span>屏南县人民医院 · 胃肠外科</span></div>
+                <div class="pc-ops">
+                  <button data-go="pdetail"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>详情</button>
+                  <button data-go="chat"><svg class="i" viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>沟通</button>
+                  <button data-go="visitform"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>随访</button>
+                  <button data-go="referral"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>转诊</button>
+                </div>
+              </article>
+            </div>
+            <p class="foot-note">已展示 5 / 328 条 · 上拉加载更多</p>
+          </div>
+        </section>
+
+        <!-- ===== 患者详情 ===== -->
+        <section class="scr" data-scr="pdetail">
+          <div class="scr-body" style="padding:0 0 92px">
+            <div class="pd-top">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <button class="back" data-go="patients" aria-label="返回" style="margin-left:-8px"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <span class="muted" style="font-size:12px;flex:1">患者详情</span>
+                <button class="hact" data-toast="更多操作：更换队列、关注、备注、归档" aria-label="更多" style="margin-right:-8px"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></button>
+              </div>
+              <div class="pd-id">
+                <div class="ava">林</div>
+                <div style="min-width:0">
+                  <p class="pd-nm">林淑芬 <span style="font-size:12px;font-weight:400;color:#96836C">女 · 62 岁</span></p>
+                  <p class="pd-sub">138****6621 · 住院 11-20 · 责任医师 李国强</p>
+                </div>
+              </div>
+              <div class="tags">
+                <span class="tag2 t">糖尿病 2 型</span>
+                <span class="tag2 t">糖尿病肾病</span>
+                <span class="tag2">高血压 2 级</span>
+                <span class="tag2">分层：高危</span>
+                <p class="muted" style="font-size:10.5px;width:100%;margin-top:2px">纳入 2026-03-12 · 屏南县人民医院</p>
+              </div>
+            </div>
+
+            <div class="seg-line" data-tabs="pd">
+              <button aria-selected="true" data-panel="d1">档案</button>
+              <button aria-selected="false" data-panel="d2">管理</button>
+              <button aria-selected="false" data-panel="d3">指标</button>
+              <button aria-selected="false" data-panel="d4">处方</button>
+            </div>
+
+            <div class="panel on" data-panel="d1">
+              <div class="card">
+                <div class="card-h"><h4>基本信息</h4><button data-toast="档案完整度 82%，可继续补充家族史">完整度 82%</button></div>
+                <dl class="kv">
+                  <dt>手机号</dt><dd>138****6621</dd>
+                  <dt>身份证</dt><dd>3501**********2046</dd>
+                  <dt>家庭住址</dt><dd>屏南县古峰镇城东社区 3 号</dd>
+                  <dt>医保类型</dt><dd>城乡居民基本医疗保险</dd>
+                  <dt>生活习惯</dt><dd>久坐 · 每日吸烟 5 支</dd>
+                </dl>
+              </div>
+              <div class="card">
+                <div class="card-h"><h4>病史采集</h4><button data-go="pnew">编辑</button></div>
+                <dl class="kv">
+                  <dt>既往史</dt><dd>高血压 12 年，2 型糖尿病 8 年</dd>
+                  <dt>并发症</dt><dd>糖尿病肾病（3 期）、周围神经病变</dd>
+                  <dt>家族史</dt><dd>母亲糖尿病、父亲脑卒中</dd>
+                  <dt>过敏史</dt><dd>青霉素过敏</dd>
+                </dl>
+              </div>
+              <div class="card">
+                <div class="card-h"><h4>近期就诊</h4><button data-toast="演示环境：仅展示最近 3 条就诊记录">全部记录</button></div>
+                <ul class="records" style="margin:0">
+                  <li><span>2026-11-27 · 内分泌科门诊 · 李国强</span><span class="muted">今日</span></li>
+                  <li><span>2026-10-14 · 糖尿病专病随访 · 电话</span><span class="muted">10-14</span></li>
+                  <li><span>2026-09-02 · 住院 · 血糖调整 7 天</span><span class="muted">09-02</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="panel" data-panel="d2">
+              <div class="card">
+                <div class="card-h"><h4>管理信息</h4><span class="c-tag" style="font-size:10.5px">规范管理中</span></div>
+                <dl class="kv">
+                  <dt>管理状态</dt><dd>在管 · 住院</dd>
+                  <dt>分层分级</dt><dd>糖尿病 · 高危（HbA1c 9.2%）</dd>
+                  <dt>最近随访</dt><dd>2026-10-14 · 电话随访 · 已完成</dd>
+                  <dt>下次随访</dt><dd>2026-11-27 · 今日到期</dd>
+                  <dt>管理处方</dt><dd>血糖监测 + 饮食 + 运动（周期 3 个月）</dd>
+                </dl>
+              </div>
+              <div class="card">
+                <div class="card-h"><h4>待办与关注</h4></div>
+                <ul class="records" style="margin:0">
+                  <li><span>今日 14:00 · 糖尿病并发症评估</span><button class="btn-s" data-go="visitform">去随访</button></li>
+                  <li><span style="color:var(--alert)">空腹血糖 11.8 mmol/L 连续 3 次</span><button class="btn-s" data-go="abnormal">处理</button></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="panel" data-panel="d3">
+              <div class="card">
+                <div class="card-h"><h4>空腹血糖</h4><span class="muted" style="font-size:10.5px">近 14 天</span></div>
+                <div class="metric"><span class="v" style="color:var(--alert)">11.8</span><span class="u">mmol/L</span><span class="flag">↑ 目标 ≤7.0</span></div>
+                <svg class="spark" viewBox="0 0 240 46" preserveAspectRatio="none" aria-label="血糖趋势">
+                  <polyline points="6,32 40,26 74,18 108,22 142,12 176,10 210,6" fill="none" stroke="#BE4230" stroke-width="2" stroke-linejoin="round"/>
+                  <polyline points="6,32 40,26 74,18 108,22 142,12 176,10 210,6" fill="none" stroke="#BE4230" stroke-width="2" opacity=".9"/>
+                  <line x1="0" y1="24" x2="240" y2="24" stroke="#E9DCC1" stroke-dasharray="3 3"/>
+                  <circle cx="210" cy="6" r="2.5" fill="#BE4230"/>
+                </svg>
+                <p class="muted" style="font-size:10.5px;margin-top:4px">虚线为目标上限 7.0 · 数据来自居家自测与门诊</p>
+              </div>
+              <div class="card">
+                <div class="card-h"><h4>血压 / 心率</h4><span class="muted" style="font-size:10.5px">最近一次 11-26</span></div>
+                <dl class="kv">
+                  <dt>收缩压</dt><dd>142 mmHg</dd>
+                  <dt>舒张压</dt><dd>86 mmHg</dd>
+                  <dt>心率</dt><dd>78 次/分</dd>
+                  <dt>BMI</dt><dd>27.4（超重）</dd>
+                </dl>
+              </div>
+              <p class="foot-note">完整检验检查记录请在 WEB 端档案查看</p>
+            </div>
+
+            <div class="panel" data-panel="d4">
+              <div class="card">
+                <div class="card-h"><h4>当前管理处方</h4><span class="c-tag" style="font-size:10.5px">执行中</span></div>
+                <dl class="kv">
+                  <dt>开具医师</dt><dd>李国强 · 2026-10-14</dd>
+                  <dt>处方周期</dt><dd>2026-10-14 至 2027-01-14</dd>
+                  <dt>控制目标</dt><dd>HbA1c &lt; 7.0%，空腹 4.4–7.0</dt>
+                  <dt>监测方案</dt><dd>每周 3 次空腹 + 1 次餐后</dd>
+                  <dt>执行进度</dt><dd>监测 11/24 · 饮食 8/12 · 运动 5/12</dd>
+                </dl>
+              </div>
+              <div class="card">
+                <div class="card-h"><h4>依从性提示</h4></div>
+                <p style="font-size:12.5px;color:var(--ink-2);line-height:1.7">近两周仅上传 5 次血糖，运动记录中断 9 天。建议随访时重点沟通用药与运动执行情况。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-bar">
+            <button class="b-ghost" data-go="chat"><svg class="i" viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>沟通</button>
+            <button class="b-ghost" data-go="visitform">发起随访</button>
+            <button class="b-main" data-go="referral">发起转诊</button>
+          </div>
+        </section>
+
+        <!-- ===== 新增患者 ===== -->
+        <section class="scr" data-scr="pnew">
+          <div class="scr-body" style="padding:0 0 28px">
+            <div class="page-head">
+              <button class="back" data-go="patients" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2 style="font-size:16px">新增患者</h2>
+              <span class="muted" style="font-size:11px">必填 5 项</span>
+            </div>
+
+            <div class="form">
+              <div class="frow"><label class="req">姓名</label><input placeholder="请输入患者姓名" aria-label="姓名"></div>
+              <div class="frow"><label class="req">性别</label>
+                <div class="chips" style="padding:0;gap:6px">
+                  <button class="chip" aria-pressed="true" style="min-height:28px;font-size:11.5px">男</button>
+                  <button class="chip" aria-pressed="false" style="min-height:28px;font-size:11.5px">女</button>
+                </div>
+              </div>
+              <div class="frow"><label>出生日期</label><input type="text" placeholder="1964-08-12" aria-label="出生日期"><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div>
+              <div class="frow"><label class="req">手机号</label><input type="tel" value="13800006621" aria-label="手机号"></div>
+              <div class="frow"><label>身份证</label><input type="text" value="350121196408122046" aria-label="身份证"></div>
+            </div>
+
+            <div class="note" style="background:#FBF4E4;color:#6A533C;border-color:#E9DCC1">
+              <svg class="i" viewBox="0 0 24 24" style="color:#B76B3A"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>
+              <span>已校验：该患者未在慢病 / 肿瘤系统中纳管，可继续新增。</span>
+            </div>
+
+            <div class="sec-h"><h3>疾病标签</h3><span class="hint">可多选</span></div>
+            <div class="chips" style="padding:0 16px;flex-wrap:wrap">
+              <button class="chip" aria-pressed="true">糖尿病</button>
+              <button class="chip" aria-pressed="false">高血压</button>
+              <button class="chip" aria-pressed="false">冠心病</button>
+              <button class="chip" aria-pressed="false">脑卒中</button>
+              <button class="chip" aria-pressed="false">慢阻肺</button>
+              <button class="chip" aria-pressed="false">慢性肾脏病</button>
+              <button class="chip" aria-pressed="false">肺癌</button>
+              <button class="chip" aria-pressed="false">胃癌</button>
+            </div>
+
+            <div class="form" style="margin-top:14px">
+              <div class="frow"><label class="req">管理机构</label><input value="屏南县人民医院 · 内分泌科" readonly aria-label="管理机构"><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 10l5 5 5-5"/></svg></div>
+              <div class="frow"><label class="req">责任人</label><input value="李国强" readonly aria-label="责任人"><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 10l5 5 5-5"/></svg></div>
+              <div class="frow"><label>纳入时间</label><input value="2026-11-27" readonly aria-label="纳入时间"></div>
+              <div class="frow"><label>备注</label><input placeholder="选填，如纳入原因" aria-label="备注"></div>
+            </div>
+
+            <button class="submit" data-toast="已新增并纳入管理，可在患者列表查看">确认纳管</button>
+          </div>
+        </section>
+
+        <!-- ===== 消息列表 ===== -->
+        <section class="scr" data-scr="messages">
+          <div class="scr-body" style="padding:0 0 84px">
+            <div class="page-head">
+              <h2>消息</h2>
+              <button class="hact" data-toast="全部标记已读" aria-label="全部已读"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l4 4 8-8M12 16l2 2 8-8"/></svg></button>
+            </div>
+            <div class="search">
+              <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+              <input data-search placeholder="搜索患者姓名或消息关键词" aria-label="搜索会话">
+            </div>
+
+            <div style="margin-top:4px">
+              <button class="conv grp" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava">林</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4><span class="pin">团队</span>林淑芬照护团队</h4><span>09:36</span></div>
+                  <p class="conv-m">王护士：患者今早空腹 11.8，已提醒复测</p>
+                </div>
+                <span class="un">4</span>
+              </button>
+              <button class="conv" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava" style="background:#F3E3D3;color:#8A5522">黄</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4>黄秀英</h4><span>08:52</span></div>
+                  <p class="conv-m">陈医生，这两天早上头晕，血压 168/98 要不要加药？</p>
+                </div>
+                <span class="un">2</span>
+              </button>
+              <button class="conv" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava" style="background:#F3EAD2;color:#8A6636">陈</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4>陈国平</h4><span>昨天</span></div>
+                  <p class="conv-m">[图片] 术后伤口换药照片</p>
+                </div>
+              </button>
+              <button class="conv" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava" style="background:#F4EAD3;color:#7C5F2C">罗</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4>罗桂香</h4><span>昨天</span></div>
+                  <p class="conv-m">[语音] 12″ 肌酐复查结果什么时候能出？</p>
+                </div>
+              </button>
+              <button class="conv" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava" style="background:#F8EFDB;color:#8A6135">吴</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4>吴建明</h4><span>11-26</span></div>
+                  <p class="conv-m">陈医生，化疗后第三天有点乏力，要复查血常规吗</p>
+                </div>
+              </button>
+              <button class="conv" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava" style="background:#F2E9DE;color:#8A6A3F">郑</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4>郑丽娟</h4><span>11-26</span></div>
+                  <p class="conv-m">[图片] 吸入装置使用照片，麻烦您看下姿势</p>
+                </div>
+              </button>
+              <button class="conv" data-f="msg" data-go="chat" style="width:100%;text-align:left">
+                <div class="ava" style="background:#F7E3D6;color:#9C5137">系</div>
+                <div class="conv-b">
+                  <div class="conv-n"><h4>系统通知</h4><span>11-25</span></div>
+                  <p class="conv-m">您有 3 条转诊待接收，1 项会诊 15:00 开始</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 医患交流 ===== -->
+        <section class="scr" data-scr="chat">
+          <div class="scr-body" style="padding:0">
+            <div class="chat-head">
+              <button class="back" data-go="messages" aria-label="返回" style="margin-left:-4px"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <h2>林淑芬照护团队<span class="sub">5 人 · 李国强 王春燕 李铮 周颖 + 患者</span></h2>
+              <button class="hact" data-toast="查看患者档案与团队信息" aria-label="信息" style="margin-right:-4px"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></button>
+            </div>
+            <div class="chat-body" id="chatBody">
+              <span class="day">今天 08:12</span>
+              <div class="msg">
+                <div class="ava" style="background:#F3E3D3;color:#8A5522">林</div>
+                <div>
+                  <div class="bub">陈医生，今天早上测的血糖有点高，是不是昨天晚饭吃多了？</div>
+                  <div class="t">08:12</div>
+                </div>
+              </div>
+              <div class="msg">
+                <div class="ava" style="background:#F3E3D3;color:#8A5522">林</div>
+                <div>
+                  <div class="bub" style="padding:8px">
+                    <div class="rec-card" style="margin:0;width:186px">
+                      <div><div class="rv">11.8</div><div class="rl">空腹血糖 · mmol/L</div></div>
+                      <div class="rl" style="text-align:right">今日 06:40<div>居家自测</div></div>
+                    </div>
+                  </div>
+                  <div class="t">08:13</div>
+                </div>
+              </div>
+              <div class="msg me">
+                <div>
+                  <div class="bub">先别慌。昨晚吃了什么？米饭大概多少？今天早上有没有心慌出汗？</div>
+                  <div class="t">08:26</div>
+                </div>
+              </div>
+              <div class="msg">
+                <div class="ava" style="background:#F3E3D3;color:#8A5522">林</div>
+                <div>
+                  <div class="bub"><div class="vbub"><span class="wave"><i style="height:7px"></i><i style="height:12px"></i><i style="height:5px"></i><i style="height:15px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:11px"></i><i style="height:8px"></i></span><span style="font-size:11px;opacity:.8">12″</span></div></div>
+                  <div class="t">08:31 · 已转文字</div>
+                </div>
+              </div>
+              <div class="msg">
+                <div class="ava" style="background:#F3E3D3;color:#8A5522">林</div>
+                <div>
+                  <div class="bub">昨晚吃了两碗米饭，还喝了一碗粥。没有心慌出汗，就是有点口干。</div>
+                  <div class="t">08:31</div>
+                </div>
+              </div>
+              <div class="msg me">
+                <div>
+                  <div class="bub">粥和米饭叠加，餐后血糖会明显升高。今天三餐把粥停掉，米饭减到一小碗，饭后散步 20 分钟。明天同一时间再测一次空腹。</div>
+                  <div class="t">09:38</div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-foot">
+              <button class="tool" data-demo="语音消息：按住说话，最长 60 秒" aria-label="语音"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg></button>
+              <button class="tool" data-demo="图片：从相册选择或即时拍摄" aria-label="图片"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 11l2.5 2.5 3-3 4.5 4.5"/></svg></button>
+              <button class="tool" data-demo="文件：支持 PDF、图片与报告单" aria-label="文件"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
+              <input class="chat-input" id="chatInput" placeholder="输入回复内容" aria-label="输入消息">
+              <button class="send" id="chatSend">发送</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 我的 ===== -->
+        <section class="scr" data-scr="mine">
+          <div class="scr-body" style="padding:0 0 84px">
+            <div class="mine-top">
+              <div class="mine-id">
+                <div class="ava">李</div>
+                <div style="flex:1;min-width:0">
+                  <p class="mine-nm">李国强</p>
+                  <p class="mine-sub">主治医师 · 内分泌科</p>
+                  <p class="mine-sub" style="margin-top:2px">屏南县人民医院 · 慢病与肿瘤管理团队</p>
+                </div>
+                <button class="hact" data-toast="编辑个人资料" aria-label="编辑" style="margin-right:-8px"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4l11-11-4-4-11 11z"/></svg></button>
+              </div>
+            </div>
+
+            <div class="qr-card">
+              <div id="qrBox" aria-label="医生二维码"></div>
+              <div class="qr-txt">
+                <h4>我的二维码</h4>
+                <p>患者扫码后可直接进入咨询，并自动关联到您所在的管理团队。</p>
+                <button class="qr-btn" data-toast="二维码已保存到相册">
+                  <svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M4 19h16"/></svg>保存到相册
+                </button>
+              </div>
+            </div>
+
+            <div class="serv">
+              <div class="serv-h">
+                <h4>在线服务时间</h4>
+                <span class="st"><i class="dotlive"></i>在线服务中</span>
+              </div>
+              <div class="serv-times">
+                <div class="d on">一<i class="b"></i></div>
+                <div class="d on">二<i class="b"></i></div>
+                <div class="d on">三<i class="b"></i></div>
+                <div class="d on">四<i class="b"></i></div>
+                <div class="d on">五<i class="b"></i></div>
+                <div class="d">六<i class="b"></i></div>
+                <div class="d">日<i class="b"></i></div>
+              </div>
+              <p class="serv-note">周一至周五 08:00–17:30 · 非服务时间患者可留言，次日 08:00 前回复。</p>
+              <button class="btn-s" data-sheet="service" style="margin-top:9px">修改时段</button>
+            </div>
+
+            <div class="menu">
+              <button class="mrow" data-toast="消息提醒：已开启新消息与随访到期提醒"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0"/></svg><span>消息设置</span><span class="r">已开启</span><svg class="chev i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="mrow" data-toast="帮助与反馈：工作日 08:00–17:30 在线"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5 .6c0 1.6-2.5 1.6-2.5 3M12 16.5v.5"/></svg><span>帮助与反馈</span><svg class="chev i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+
+            <div class="menu">
+              <button class="mrow danger" data-go="login"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 12H3M3 12l3-3M3 12l3 3"/></svg><span>退出登录</span></button>
+            </div>
+            <p class="foot-note">版本 1.0.0 · 仅限授权医护人员使用</p>
+          </div>
+        </section>
+
+
+
+      <div class="tabbar on" id="tabbar">
+        <button class="tab" data-go="home" data-tab="home" aria-selected="true">
+          <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-6h5v6"/></svg>首页
+        </button>
+        <button class="tab" data-go="patients" data-tab="patients" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.8"/><path d="M3.5 19c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/><path d="M15.5 4.6a3 3 0 0 1 0 6M18 13.6c1.8.6 3 2.4 3 5.4"/></svg>患者
+        </button>
+        <button class="tab" data-go="messages" data-tab="messages" aria-selected="false">
+          <svg viewBox="0 0 24 24"><path d="M20 15.5A2.5 2.5 0 0 1 17.5 18H8l-4 3V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z"/></svg>消息<span class="bdg">6</span>
+        </button>
+        <button class="tab" data-go="mine" data-tab="mine" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>我的
+        </button>
+      </div>
+      <!-- 发起转诊：底部弹窗 -->
+      <div class="mask" id="mask"></div>
+      <div class="sheet" id="sheetNew" role="dialog" aria-modal="true" aria-label="发起转诊">
+        <div class="sheet-h"><h3>发起转诊</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b">
+          <div class="sfield">
+            <label for="sfPt">转诊患者</label>
+            <select id="sfPt">
+              <option value="">请选择患者</option>
+              <option>罗桂香 · 女 66 · 慢性肾脏病 3 期</option>
+              <option>黄秀英 · 女 74 · 高血压 3 级</option>
+              <option>陈国平 · 男 68 · 肺癌术后</option>
+              <option>郑丽娟 · 女 55 · 慢阻肺</option>
+              <option>傅明辉 · 男 56 · 糖尿病前期</option>
+            </select>
+          </div>
+          <div class="sfield">
+            <label>转诊方向</label>
+            <div class="chips" style="padding:0" data-single="true">
+              <button class="chip" aria-pressed="true" data-dir="down">下转至基层</button>
+              <button class="chip" aria-pressed="false" data-dir="up">上转至上级医院</button>
+            </div>
+          </div>
+          <div class="sfield">
+            <label for="sfTo">接收机构</label>
+            <select id="sfTo">
+              <option value="">请选择接收机构</option>
+              <option>屏南县古峰镇中心卫生院</option>
+              <option>屏南县中医院</option>
+              <option>屏南县双溪镇卫生院</option>
+              <option>屏南县棠口镇卫生院</option>
+              <option>福建省立医院</option>
+            </select>
+          </div>
+          <div class="sfield">
+            <label for="sfWhy">转诊原因与病情摘要</label>
+            <textarea id="sfWhy" placeholder="如：血压稳定 2 周，转基层继续管理，带药 28 天"></textarea>
+          </div>
+          <div class="sfield">
+            <label>随转资料</label>
+            <div class="chips" style="padding:0;flex-wrap:wrap;overflow:visible" data-multi="true">
+              <button class="chip" aria-pressed="true">病历摘要</button>
+              <button class="chip" aria-pressed="true">检验检查</button>
+              <button class="chip" aria-pressed="false">用药清单</button>
+              <button class="chip" aria-pressed="false">影像资料</button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-f">
+          <button class="cancel" data-close>取消</button>
+          <button class="ok" id="sfSubmit">提交转诊申请</button>
+        </div>
+      </div>
+
+      <!-- 转诊单详情 -->
+      <div class="sheet" id="sheetDetail" role="dialog" aria-modal="true" aria-label="转诊单详情">
+        <div class="sheet-h"><h3>转诊单</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b" id="dBody"></div>
+        <div class="sheet-f"><button class="ok" data-close>知道了</button></div>
+      </div>
+
+      <!-- 发起 MDT -->
+      <div class="sheet" id="sheetMdt" role="dialog" aria-modal="true" aria-label="发起 MDT 会诊">
+        <div class="sheet-h"><h3>发起 MDT 会诊</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b">
+          <div class="sfield">
+            <label for="mdPt">会诊患者</label>
+            <select id="mdPt">
+              <option value="">请选择患者</option>
+              <option>陈国平 · 男 68 · 肺癌术后</option>
+              <option>吴建明 · 男 59 · 直肠癌</option>
+              <option>林淑芬 · 女 62 · 糖尿病足</option>
+              <option>黄秀英 · 女 74 · 高血压合并 CKD</option>
+              <option>罗桂香 · 女 66 · 慢性肾脏病 3 期</option>
+            </select>
+          </div>
+          <div class="sfield">
+            <label for="mdIssue">会诊议题</label>
+            <textarea id="mdIssue" placeholder="如：pT2N1M0 是否行辅助化疗"></textarea>
+          </div>
+          <div class="sfield">
+            <label>拟邀请科室</label>
+            <div class="chips" style="padding:0;flex-wrap:wrap;overflow:visible" data-multi="true">
+              <button class="chip" aria-pressed="true">肿瘤科</button>
+              <button class="chip" aria-pressed="true">呼吸科</button>
+              <button class="chip" aria-pressed="false">影像科</button>
+              <button class="chip" aria-pressed="false">病理科</button>
+              <button class="chip" aria-pressed="false">胃肠外科</button>
+              <button class="chip" aria-pressed="false">肾内科</button>
+              <button class="chip" aria-pressed="false">血管外科</button>
+            </div>
+          </div>
+          <div class="sfield">
+            <label for="mdTime">会诊时间</label>
+            <input id="mdTime" value="2026-11-28 10:00" aria-label="会诊时间">
+          </div>
+        </div>
+        <div class="sheet-f">
+          <button class="cancel" data-close>取消</button>
+          <button class="ok" id="mdSubmit">提交会诊申请</button>
+        </div>
+      </div>
+
+      <!-- MDT 会诊资料 / 结论 -->
+      <div class="sheet" id="sheetCase" role="dialog" aria-modal="true" aria-label="会诊详情">
+        <div class="sheet-h"><h3 id="caseTitle">会诊资料</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b" id="caseBody"></div>
+        <div class="sheet-f"><button class="ok" data-close>知道了</button></div>
+      </div>
+
+      <!-- 自定义统计区间 -->
+      <div class="sheet" id="sheetRange" role="dialog" aria-modal="true" aria-label="自定义统计区间">
+        <div class="sheet-h"><h3>自定义统计区间</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b">
+          <div class="sfield-row">
+            <div class="sfield" style="flex:1;margin-bottom:0">
+              <label for="stFrom">开始日期</label>
+              <input type="date" id="stFrom" value="2026-11-15" min="2026-09-15" max="2026-11-27">
+            </div>
+            <div class="sfield" style="flex:1;margin-bottom:0">
+              <label for="stTo">结束日期</label>
+              <input type="date" id="stTo" value="2026-11-27" min="2026-09-15" max="2026-11-27">
+            </div>
+          </div>
+          <p class="muted" style="font-size:11px;margin-top:10px">可选范围 2026-09-15 至 2026-11-27，最长 90 天。</p>
+        </div>
+        <div class="sheet-f">
+          <button class="cancel" data-close>取消</button>
+          <button class="ok" id="stApply">确定</button>
+        </div>
+      </div>
+
+      <!-- 会诊室 -->
+      <div class="sheet" id="sheetRoom" role="dialog" aria-modal="true" aria-label="MDT 会诊室">
+        <div class="sheet-h"><h3>MDT 会诊室</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b" style="padding-bottom:4px">
+          <p id="roomTitle" style="font-size:13.5px;font-weight:600">陈国平 · 肺癌术后辅助治疗方案</p>
+          <p class="rc-b" id="roomMeta" style="margin-top:6px">参与：肿瘤科 郑文彬 · 呼吸科 何敏</p>
+          <div class="room-msgs" id="roomMsgs"></div>
+        </div>
+        <div class="sheet-f" style="align-items:center">
+          <input id="roomInput" class="room-input" placeholder="输入会诊意见…" aria-label="会诊意见">
+          <button class="ok" id="roomSend" style="flex:0 0 84px">发送</button>
+        </div>
+      </div>
+
+      <!-- 修改服务时段 -->
+      <div class="sheet" id="sheetService" role="dialog" aria-modal="true" aria-label="修改服务时段">
+        <div class="sheet-h"><h3>修改服务时段</h3><button data-close aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div>
+        <div class="sheet-b">
+          <div class="sfield">
+            <label>服务日</label>
+            <div class="chips" style="padding:0;flex-wrap:wrap;overflow:visible" data-multi="true" id="servDays">
+              <button class="chip" aria-pressed="true">周一</button>
+              <button class="chip" aria-pressed="true">周二</button>
+              <button class="chip" aria-pressed="true">周三</button>
+              <button class="chip" aria-pressed="true">周四</button>
+              <button class="chip" aria-pressed="true">周五</button>
+              <button class="chip" aria-pressed="false">周六</button>
+              <button class="chip" aria-pressed="false">周日</button>
+            </div>
+          </div>
+          <div class="sfield-row">
+            <div class="sfield" style="flex:1;margin-bottom:0">
+              <label for="servStart">开始时间</label>
+              <input type="text" id="servStart" value="08:00" placeholder="08:00" maxlength="5" inputmode="numeric" aria-label="开始时间">
+            </div>
+            <div class="sfield" style="flex:1;margin-bottom:0">
+              <label for="servEnd">结束时间</label>
+              <input type="text" id="servEnd" value="17:30" placeholder="17:30" maxlength="5" inputmode="numeric" aria-label="结束时间">
+            </div>
+          </div>
+          <p class="muted" style="font-size:11px;margin-top:10px">非服务时间患者可留言，次日服务开始前回复。</p>
+        </div>
+        <div class="sheet-f">
+          <button class="cancel" data-close>取消</button>
+          <button class="ok" id="servSave">保存</button>
+        </div>
+      </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+</div>
+<script>
+(function(){
+  var app = document.getElementById('app');
+  var tabbar = document.getElementById('tabbar');
+  var toast = document.getElementById('toast');
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.scr'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var toastTimer;
+
+  var PTS = [
+    {ini:'林',bg:'#F3E4D9',fg:'#8C5A3C',name:'林淑芬',sex:'女',age:'62',dis:'糖尿病',stay:'住院 11-20',phone:'138****6621',metric:'glucose'},
+    {ini:'黄',bg:'#F6E6DD',fg:'#9C6146',name:'黄秀英',sex:'女',age:'74',dis:'高血压 2 级',stay:'门诊',phone:'137****4417',metric:'bp'},
+    {ini:'陈',bg:'#F3EAD2',fg:'#8A6636',name:'陈国平',sex:'男',age:'68',dis:'肺癌术后',stay:'住院 09-15',phone:'139****2083',metric:'bmi'},
+    {ini:'罗',bg:'#F4EAD3',fg:'#7C5F2C',name:'罗桂香',sex:'女',age:'66',dis:'慢性肾脏病',stay:'门诊',phone:'135****9076',metric:'bp'},
+    {ini:'吴',bg:'#F8EFDB',fg:'#8A6135',name:'吴建明',sex:'男',age:'59',dis:'结直肠癌',stay:'住院 07-12',phone:'136****5528',metric:'bmi'},
+    {ini:'郑',bg:'#F2E9DE',fg:'#8A6A3F',name:'郑丽娟',sex:'女',age:'55',dis:'慢阻肺',stay:'门诊',phone:'133****7719',metric:'bp'},
+    {ini:'王',bg:'#F5E6DA',fg:'#94502F',name:'王建华',sex:'男',age:'71',dis:'糖尿病',stay:'门诊',phone:'159****3021',metric:'glucose'},
+    {ini:'李',bg:'#F3E7E2',fg:'#8E5243',name:'李凤兰',sex:'女',age:'68',dis:'高血压 2 级',stay:'住院 03-06',phone:'158****8817',metric:'bp'},
+    {ini:'张',bg:'#FAE6C8',fg:'#A9612F',name:'张秀珍',sex:'女',age:'63',dis:'糖尿病',stay:'门诊',phone:'150****6632',metric:'glucose'},
+    {ini:'刘',bg:'#EBF1F2',fg:'#45636F',name:'刘志强',sex:'男',age:'57',dis:'冠心病',stay:'门诊',phone:'187****2250',metric:'bp'},
+    {ini:'周',bg:'#F7E8DC',fg:'#8F4E33',name:'周桂芳',sex:'女',age:'70',dis:'糖尿病肾病',stay:'住院 05-11',phone:'189****7413',metric:'glucose'},
+    {ini:'徐',bg:'#F7E6DC',fg:'#7A5B2A',name:'徐建国',sex:'男',age:'66',dis:'慢阻肺',stay:'门诊',phone:'132****9908',metric:'bp'},
+    {ini:'何',bg:'#F9E4E0',fg:'#9E4A3C',name:'何丽萍',sex:'女',age:'52',dis:'甲状腺结节术后',stay:'门诊',phone:'156****4477',metric:'bmi'},
+    {ini:'高',bg:'#EFE7DA',fg:'#6E5636',name:'高志远',sex:'男',age:'62',dis:'结肠癌术后',stay:'住院 08-03',phone:'183****1179',metric:'bmi'},
+    {ini:'蔡',bg:'#F7EEDF',fg:'#8A6636',name:'蔡美玉',sex:'女',age:'75',dis:'高血压 3 级',stay:'门诊',phone:'130****5566',metric:'bp'},
+    {ini:'杨',bg:'#FCE9D9',fg:'#A05A3A',name:'杨永康',sex:'男',age:'69',dis:'糖尿病',stay:'住院 11-02',phone:'181****3348',metric:'glucose'},
+    {ini:'林',bg:'#F4E6E1',fg:'#8A5142',name:'林秋兰',sex:'女',age:'58',dis:'乳腺癌术后',stay:'门诊',phone:'139****7782',metric:'bmi'},
+    {ini:'谢',bg:'#F0E6D2',fg:'#7C5F2C',name:'谢文斌',sex:'男',age:'64',dis:'慢性肾脏病',stay:'门诊',phone:'186****2015',metric:'bp'},
+    {ini:'苏',bg:'#F2EADA',fg:'#8C6135',name:'苏雅珍',sex:'女',age:'61',dis:'糖尿病',stay:'门诊',phone:'157****9931',metric:'glucose'},
+    {ini:'洪',bg:'#F0E7E3',fg:'#7C5347',name:'洪建平',sex:'男',age:'73',dis:'慢阻肺急性加重',stay:'住院 06-09',phone:'182****6642',metric:'bp'},
+    {ini:'卢',bg:'#FBE8CB',fg:'#9C5137',name:'卢美华',sex:'女',age:'54',dis:'肥胖症',stay:'门诊',phone:'159****1188',metric:'bmi'},
+    {ini:'邓',bg:'#F6E7D1',fg:'#8A6636',name:'邓志刚',sex:'男',age:'60',dis:'胃癌术后',stay:'住院 10-21',phone:'185****3306',metric:'bmi'},
+    {ini:'江',bg:'#F5E9E5',fg:'#8B5747',name:'江秀英',sex:'女',age:'72',dis:'高血压',stay:'门诊',phone:'131****7744',metric:'bp'},
+    {ini:'傅',bg:'#F7E7D6',fg:'#94502F',name:'傅明辉',sex:'男',age:'56',dis:'糖尿病前期',stay:'门诊',phone:'188****6620',metric:'glucose'}
+  ];
+  var PICK_PAGE = 10;
+  var pickShown = 10;
+  var pickFilter = null;
+  var curPt = null;
+  var curMetric = 'glucose';
+
+  function esc(v){ return String(v).replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }); }
+
+  function ptRow(d, i){
+    return '<button class="pt-row" data-go="record" data-pt="' + i + '">'
+      + '<span class="ava sm" style="background:' + d.bg + ';color:' + d.fg + '">' + d.ini + '</span>'
+      + '<span class="pt-b"><span class="pt-n">' + esc(d.name) + '<span class="muted">' + d.sex + ' · ' + d.age + ' 岁</span></span>'
+      + '<span class="pt-s">' + esc(d.dis) + ' · ' + esc(d.stay) + ' · ' + d.phone + '</span></span>'
+      + '</button>';
+  }
+
+  function renderPick(list, append){
+    var box = document.getElementById('pickList'); if(!box) return;
+    var html = list.map(function(i){ return ptRow(PTS[i], i); }).join('');
+    if(append){ box.insertAdjacentHTML('beforeend', html); } else { box.innerHTML = html; }
+  }
+
+  function updateMore(){
+    var el = document.getElementById('pickMore'); if(!el) return;
+    if(pickFilter){ el.textContent = '共 ' + pickFilter.length + ' 位匹配患者'; return; }
+    el.textContent = pickShown >= PTS.length ? '已加载全部 ' + PTS.length + ' 位患者' : '上拉加载更多';
+  }
+
+  function loadMorePick(){
+    if(pickFilter) return;
+    if(pickShown >= PTS.length){ updateMore(); return; }
+    var from = pickShown, to = Math.min(from + PICK_PAGE, PTS.length), idx = [];
+    for(var i = from; i < to; i++) idx.push(i);
+    renderPick(idx, true);
+    pickShown = to;
+    updateMore();
+  }
+
+  function allIdx(){ return PTS.map(function(_, i){ return i; }); }
+
+  function renderRecent(key){
+    var data = {
+      glucose:{hint:'最近 6 条', rows:[['11-26 06:35 · 空腹','9.6 ↑',true],['11-25 06:50 · 空腹','7.2',false],['11-24 19:20 · 晚餐后','12.4 ↑',true],['11-23 06:44 · 空腹','6.8',false],['11-22 06:30 · 空腹','8.1 ↑',true],['11-21 19:15 · 晚餐后','10.2 ↑',true]]},
+      bp:{hint:'最近 6 条', rows:[['11-26 07:20','162/96 ↑',true],['11-25 07:05','151/92 ↑',true],['11-24 20:10','138/86',false],['11-23 07:12','145/90 ↑',true],['11-22 19:40','142/88 ↑',true]]},
+      bmi:{hint:'近 30 天', rows:[['11-24','21.4',false],['10-27','21.1',false],['10-13','21.6',false],['09-29','21.2',false]]},
+      a1c:{hint:'近 6 个月', rows:[['10-14','9.2 % ↑',true],['07-15','8.6 % ↑',true],['04-12','8.1 % ↑',true]]}
+    }[key];
+    if(!data) return;
+    var ul = document.getElementById('rcRecent');
+    if(ul){
+      ul.innerHTML = data.rows.map(function(r){
+        return '<li><span class="muted">' + r[0] + '</span><span class="rv' + (r[2] ? ' hi' : '') + '">' + r[1] + '</span></li>';
+      }).join('');
+    }
+    var hint = document.getElementById('rcRecentHint');
+    if(hint) hint.textContent = data.hint;
+  }
+
+  function clearFields(){
+    ['vGlucose','vSys','vDia','vHt','vWt','vA1c'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){ el.value = ''; el.style.color = 'var(--ink)'; }
+    });
+    var out = document.getElementById('bmiOut');
+    if(out){ out.textContent = '—'; out.style.color = 'var(--ink)'; }
+    var sel = document.getElementById('vGlucosePeriod');
+    if(sel){ sel.value = ''; sel.style.color = '#A08B72'; }
+  }
+
+  function setMetric(key){
+    curMetric = key;
+    document.querySelectorAll('#metricTabs button').forEach(function(b){
+      b.setAttribute('aria-selected', b.getAttribute('data-metric') === key ? 'true' : 'false');
+    });
+    document.querySelectorAll('.mfield').forEach(function(f){
+      f.hidden = f.getAttribute('data-metric-panel') !== key;
+    });
+    clearFields();
+    renderRecent(key);
+  }
+
+  function nowStr(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function fillPatient(i){
+    var d = PTS[i]; if(!d) return;
+    curPt = d;
+    var line = document.getElementById('rcLine');
+    if(line) line.textContent = d.name + ' · ' + d.sex + ' · ' + d.age + ' 岁 · ' + d.dis + ' · ' + d.stay;
+    setMetric(d.metric);
+    var tm = document.getElementById('rcTime');
+    if(tm) tm.value = nowStr();
+  }
+
+  function syncBmi(){
+    var htEl = document.getElementById('vHt'), wtEl = document.getElementById('vWt'), out = document.getElementById('bmiOut');
+    if(!out) return;
+    var ht = parseFloat(htEl && htEl.value), wt = parseFloat(wtEl && wtEl.value);
+    if(!(ht > 0 && wt > 0)){ out.textContent = '—'; out.style.color = 'var(--ink)'; return; }
+    var v = wt / Math.pow(ht / 100, 2);
+    out.textContent = v.toFixed(1);
+    out.style.color = (v < 18.5 || v > 23.9) ? 'var(--alert)' : 'var(--ink)';
+  }
+
+  function num(id){
+    var el = document.getElementById(id);
+    return el ? parseFloat(el.value) : NaN;
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 2200);
+  }
+
+  function go(id){
+    var target = document.querySelector('.scr[data-scr="' + id + '"]');
+    if(!target){ showToast('该界面未包含在本原型中'); return; }
+    screens.forEach(function(s){ s.classList.toggle('on', s === target); });
+    app.setAttribute('data-scr', id);
+    var body = target.querySelector('.scr-body');
+    if(body){ body.scrollTop = 0; }
+    var isTab = id === 'home' || id === 'patients' || id === 'messages' || id === 'mine';
+    tabbar.classList.toggle('on', isTab);
+    tabs.forEach(function(t){
+      t.setAttribute('aria-selected', t.getAttribute('data-tab') === (isTab ? id : null) ? 'true' : 'false');
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var ptEl = e.target.closest('[data-pt]');
+    if(ptEl){ fillPatient(+ptEl.getAttribute('data-pt')); go('record'); return; }
+    var goEl = e.target.closest('[data-go]');
+    if(goEl){ e.preventDefault(); go(goEl.getAttribute('data-go')); return; }
+    var toastEl = e.target.closest('[data-toast]');
+    if(toastEl){ e.preventDefault(); showToast(toastEl.getAttribute('data-toast')); }
+  });
+
+  // 分段切换
+  document.querySelectorAll('.seg').forEach(function(seg){
+    seg.addEventListener('click', function(e){
+      var btn = e.target.closest('button[data-panel]');
+      if(!btn) return;
+      seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+      var scr = seg.closest('.scr');
+      scr.querySelectorAll('.panel').forEach(function(p){
+        p.classList.toggle('on', p.getAttribute('data-panel') === btn.getAttribute('data-panel'));
+      });
+    });
+  });
+
+  // 选项、筛选、指标类型、详情页签
+  document.addEventListener('click', function(e){
+    var opt = e.target.closest('.opt');
+    if(opt){
+      var multi = opt.parentElement.getAttribute('data-multi') === 'true';
+      if(multi){ opt.setAttribute('aria-pressed', opt.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }
+      else{
+        opt.parentElement.querySelectorAll('.opt').forEach(function(o){ o.setAttribute('aria-pressed','false'); });
+        opt.setAttribute('aria-pressed','true');
+      }
+      return;
+    }
+    var chip = e.target.closest('.chips .chip');
+    if(chip){
+      var multi = chip.parentElement.getAttribute('data-multi') === 'true';
+      if(multi){
+        chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      } else {
+        chip.parentElement.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+        chip.setAttribute('aria-pressed','true');
+      }
+      return;
+    }
+    var mt = e.target.closest('#metricTabs button');
+    if(mt){
+      setMetric(mt.getAttribute('data-metric'));
+      return;
+    }
+    var tab = e.target.closest('.seg-line button');
+    if(tab){
+      var pnl = tab.getAttribute('data-panel');
+      tab.parentElement.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected','false'); });
+      tab.setAttribute('aria-selected','true');
+      tab.closest('.scr').querySelectorAll('.panel').forEach(function(p){
+        p.classList.toggle('on', p.getAttribute('data-panel') === pnl);
+      });
+    }
+  });
+
+  // 列表筛选（chips + 搜索）与整卡跳转
+  function scFilter(sc){
+    if(!sc) return;
+    var box = sc.querySelector('.chips[data-filter]');
+    var key = 'all';
+    if(box){
+      var act = box.querySelector('.chip[aria-pressed="true"]');
+      key = act ? (act.getAttribute('data-cf') || 'all') : 'all';
+    }
+    var inp = sc.querySelector('input[data-search]');
+    var q = inp ? inp.value.replace(/\s+/g, '') : '';
+    var shown = 0;
+    sc.querySelectorAll('[data-f]').forEach(function(it){
+      var keys = (it.getAttribute('data-f') || '').split(' ');
+      var okKey = key === 'all' || keys.indexOf(key) > -1;
+      var okQ = !q || it.textContent.replace(/\s+/g, '').indexOf(q) > -1;
+      var show = okKey && okQ;
+      it.style.display = show ? '' : 'none';
+      if(show) shown++;
+    });
+    var cnt = sc.querySelector('[data-count]');
+    if(cnt) cnt.textContent = shown;
+  }
+
+  ['patients', 'abnormal', 'messages'].forEach(function(sid){
+    var sc = document.querySelector('.scr[data-scr="' + sid + '"]');
+    if(!sc) return;
+    sc.addEventListener('click', function(e){
+      var chip = e.target.closest('.chips[data-filter] .chip');
+      if(chip){
+        chip.parentElement.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+        chip.setAttribute('aria-pressed','true');
+        scFilter(sc);
+        return;
+      }
+      var card = e.target.closest('[data-card-go]');
+      if(card){ go(card.getAttribute('data-card-go')); }
+    });
+    var inp = sc.querySelector('input[data-search]');
+    if(inp) inp.addEventListener('input', function(){ scFilter(sc); });
+    scFilter(sc);
+  });
+
+  // 左右滑动切换页签（MDT / 转诊）
+  function bindSwipe(sid){
+    var sc = document.querySelector('.scr[data-scr="' + sid + '"]');
+    if(!sc) return;
+    var x0 = null, y0 = null;
+    sc.addEventListener('touchstart', function(e){
+      if(e.touches.length === 1){ x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+    }, {passive:true});
+    sc.addEventListener('touchend', function(e){
+      if(x0 === null) return;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      x0 = null;
+      if(Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
+      var seg = sc.querySelector('.seg');
+      if(!seg) return;
+      var btns = [].slice.call(seg.querySelectorAll('button'));
+      var cur = -1;
+      btns.forEach(function(b,i){ if(b.getAttribute('aria-selected') === 'true') cur = i; });
+      var next = dx < 0 ? cur + 1 : cur - 1;
+      if(next < 0 || next >= btns.length) return;
+      btns[next].click();
+    }, {passive:true});
+  }
+  bindSwipe('mdt');
+  bindSwipe('referral');
+
+  // 发起转诊 / 转诊单详情 弹窗
+  var mask = document.getElementById('mask');
+  var sheetNew = document.getElementById('sheetNew');
+  var sheetDetail = document.getElementById('sheetDetail');
+  function openSheet(el){
+    if(!el || !mask) return;
+    mask.classList.add('on');
+    el.classList.add('on');
+  }
+  function closeSheets(){
+    if(mask) mask.classList.remove('on');
+    ['sheetNew','sheetDetail','sheetMdt','sheetCase','sheetRange','sheetRoom','sheetService'].forEach(function(id){
+      var x = document.getElementById(id); if(x) x.classList.remove('on');
+    });
+  }
+  if(mask) mask.addEventListener('click', closeSheets);
+
+  document.addEventListener('click', function(e){
+    if(e.target.closest('[data-close]')){ closeSheets(); return; }
+    if(e.target.closest('[data-sheet="new"]')){ openSheet(sheetNew); return; }
+    var dt = e.target.closest('[data-detail]');
+    if(dt){
+      var rows = [
+        ['转诊类型', dt.getAttribute('data-dtype')],
+        ['患者', dt.getAttribute('data-dpatient')],
+        ['转诊路径', dt.getAttribute('data-droute')],
+        ['转诊原因', dt.getAttribute('data-dreason')],
+        ['处理状态', dt.getAttribute('data-dstate')]
+      ];
+      var body = document.getElementById('dBody');
+      if(body){
+        body.innerHTML = rows.map(function(r){
+          return '<dl class="drow"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></dl>';
+        }).join('');
+      }
+      openSheet(sheetDetail);
+      return;
+    }
+  });
+
+  // MDT：发起 / 资料与结论
+  document.addEventListener('click', function(e){
+    if(e.target.closest('[data-sheet="mdt"]')){
+      openSheet(document.getElementById('sheetMdt'));
+      return;
+    }
+    var c = e.target.closest('[data-case]');
+    if(!c) return;
+    var rows = [
+      ['患者', c.getAttribute('data-dpatient')],
+      ['会诊议题', c.getAttribute('data-dissue')],
+      ['参与科室', c.getAttribute('data-dpart')],
+      ['会诊资料', c.getAttribute('data-ddata')],
+      ['状态', c.getAttribute('data-dstate')]
+    ];
+    var body = document.getElementById('caseBody');
+    if(body){
+      body.innerHTML = rows.map(function(r){
+        return '<dl class="drow"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></dl>';
+      }).join('');
+    }
+    var t = document.getElementById('caseTitle');
+    if(t) t.textContent = (c.getAttribute('data-dtype') || '').indexOf('已结束') > -1 ? '会诊结论' : '会诊资料';
+    openSheet(document.getElementById('sheetCase'));
+  });
+
+  var sfSubmit = document.getElementById('sfSubmit');
+  if(sfSubmit){
+    sfSubmit.addEventListener('click', function(){
+      var pt = document.getElementById('sfPt').value;
+      var to = document.getElementById('sfTo').value;
+      var why = document.getElementById('sfWhy').value.trim();
+      if(!pt){ showToast('请选择转诊患者'); return; }
+      if(!to){ showToast('请选择接收机构'); return; }
+      if(why.length < 6){ showToast('请填写转诊原因与病情摘要（不少于 6 字）'); return; }
+      showToast('已提交至' + to + '，等待对方接收');
+      document.getElementById('sfWhy').value = '';
+      closeSheets();
+    });
+  }
+
+  // 工作统计：近 7 天 / 近 30 天 / 自定义区间
+  var stToday = new Date(2026, 10, 27);
+  var stMin = new Date(2026, 8, 15);
+  var stMode = '7', stStart = null, stEnd = null;
+
+  function stIso(d){
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function stShort(d){
+    var m = d.getMonth() + 1, day = d.getDate();
+    return (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function stDayStat(iso){
+    var h = 2166136261;
+    for(var i = 0; i < iso.length; i++){
+      h ^= iso.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return { fu: 7 + (h % 15), ar: 2 + ((h >>> 5) % 6) };
+  }
+  function stAdd(d, n){
+    var x = new Date(d.getTime());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function stDiff(a, b){
+    return Math.round((b.getTime() - a.getTime()) / 86400000) + 1;
+  }
+
+  function stRender(){
+    var days = stDiff(stStart, stEnd);
+    var fu = 0, ar = 0;
+    var groups = [];
+    var i, cur;
+
+    if(days <= 7){
+      for(i = 0; i < days; i++){
+        cur = stDayStat(stIso(stAdd(stStart, i)));
+        fu += cur.fu; ar += cur.ar;
+        groups.push({ label: (i === days - 1 ? '今日' : stShort(stAdd(stStart, i))), fu: cur.fu, ar: cur.ar });
+      }
+    } else {
+      var k = 0;
+      while(k < days){
+        var segFu = 0, segAr = 0, segLen = Math.min(7, days - k);
+        var segStart = stAdd(stStart, k);
+        for(i = 0; i < segLen; i++){
+          cur = stDayStat(stIso(stAdd(stStart, k + i)));
+          segFu += cur.fu; segAr += cur.ar;
+        }
+        fu += segFu; ar += segAr;
+        groups.push({ label: stShort(segStart), fu: segFu, ar: segAr });
+        k += segLen;
+      }
+    }
+
+    var mx = 1;
+    groups.forEach(function(g){ mx = Math.max(mx, g.fu, g.ar); });
+
+    var barsHtml = groups.map(function(g){
+      return '<div class="bar-g"><span class="bar" style="height:' + Math.round(g.fu / mx * 92) + '%"><span class="v">' + g.fu + '</span></span>' +
+             '<span class="bar b2" style="height:' + Math.round(g.ar / mx * 92) + '%"></span></div>';
+    }).join('');
+
+    var daysHtml = groups.map(function(g, idx){
+      var show = groups.length <= 8 || idx === 0 || idx === groups.length - 1;
+      return '<span>' + (show ? g.label : '') + '</span>';
+    }).join('');
+
+    var bars = document.getElementById('stBars');
+    var dl = document.getElementById('stDays');
+    if(bars){
+      bars.innerHTML = barsHtml;
+      bars.style.gridTemplateColumns = 'repeat(' + groups.length + ',1fr)';
+      bars.classList.toggle('dense', groups.length > 7);
+    }
+    if(dl){
+      dl.innerHTML = daysHtml;
+      dl.style.gridTemplateColumns = 'repeat(' + groups.length + ',1fr)';
+    }
+
+    var nNew = document.getElementById('stNew');
+    var nFollow = document.getElementById('stFollow');
+    if(nNew) nNew.textContent = ar;
+    if(nFollow) nFollow.textContent = fu;
+
+    var span = document.getElementById('statSpan');
+    if(span) span.textContent = stShort(stStart) + ' 至 ' + stShort(stEnd) + ' · 共 ' + days + ' 天';
+    var gran = document.getElementById('statGran');
+    if(gran) gran.textContent = days <= 7 ? '按日汇总' : '按周汇总';
+    var title = document.getElementById('stChartTitle');
+    if(title) title.textContent = days <= 7 ? '每日工作量' : '每周工作量';
+
+    [].forEach.call(document.querySelectorAll('#statRange button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-range') === stMode ? 'true' : 'false');
+    });
+  }
+
+  function stApplyPreset(mode){
+    stMode = mode;
+    if(mode === '7'){ stEnd = stToday; stStart = stAdd(stToday, -6); }
+    if(mode === '30'){ stEnd = stToday; stStart = stAdd(stToday, -29); }
+    stRender();
+  }
+
+  if(document.getElementById('statRange')){
+    stApplyPreset('7');
+
+    document.getElementById('statRange').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-range]');
+      if(!b) return;
+      var mode = b.getAttribute('data-range');
+      if(mode === 'custom'){
+        var f = document.getElementById('stFrom'), t = document.getElementById('stTo');
+        if(f) f.value = stIso(stStart);
+        if(t) t.value = stIso(stEnd);
+        openSheet(document.getElementById('sheetRange'));
+        return;
+      }
+      stApplyPreset(mode);
+    });
+
+    var stApply = document.getElementById('stApply');
+    if(stApply){
+      stApply.addEventListener('click', function(){
+        var fv = document.getElementById('stFrom').value;
+        var tv = document.getElementById('stTo').value;
+        if(!fv || !tv){ showToast('请选择开始与结束日期'); return; }
+        var a = new Date(fv + 'T00:00:00'), b = new Date(tv + 'T00:00:00');
+        if(a.getTime() > b.getTime()){ showToast('开始日期不能晚于结束日期'); return; }
+        if(stDiff(a, b) > 90){ showToast('统计区间最长 90 天'); return; }
+        stStart = a; stEnd = b; stMode = 'custom';
+        stRender();
+        closeSheets();
+      });
+    }
+  }
+
+  // 选择患者：搜索 + 上拉加载
+  var pickSearch = document.getElementById('pickSearch');
+  if(pickSearch){
+    pickSearch.addEventListener('input', function(){
+      var q = this.value.trim();
+      if(q){
+        pickFilter = allIdx().filter(function(i){
+          var d = PTS[i];
+          return (d.name + d.phone + d.dis + d.stay).indexOf(q) > -1;
+        });
+        renderPick(pickFilter, false);
+      } else {
+        pickFilter = null;
+        pickShown = Math.min(PICK_PAGE, PTS.length);
+        var idx = [];
+        for(var i = 0; i < pickShown; i++) idx.push(i);
+        renderPick(idx, false);
+      }
+      updateMore();
+    });
+  }
+  var pickBody = document.getElementById('pickBody');
+  if(pickBody){
+    pickBody.addEventListener('scroll', function(){
+      if(pickBody.scrollTop + pickBody.clientHeight >= pickBody.scrollHeight - 90){ loadMorePick(); }
+    });
+  }
+  updateMore();
+
+  // 血糖时段：未选时浅色占位
+  var perSel = document.getElementById('vGlucosePeriod');
+  if(perSel){
+    var syncSel = function(){ perSel.style.color = perSel.value ? 'var(--ink)' : '#A08B72'; };
+    perSel.addEventListener('change', syncSel);
+    syncSel();
+  }
+
+  // BMI 自动换算
+  ['vHt','vWt'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', syncBmi);
+  });
+
+  // 提交校验
+  var rcSubmit = document.getElementById('rcSubmit');
+  if(rcSubmit){
+    rcSubmit.addEventListener('click', function(){
+      var who = curPt ? curPt.name : '当前患者';
+      if(curMetric === 'glucose'){
+        var per = document.getElementById('vGlucosePeriod').value;
+        if(!per){ showToast('请选择血糖记录时段'); return; }
+        var g = num('vGlucose');
+        if(!(g > 0 && g <= 40)){ showToast('请输入 0 – 40 之间的血糖值'); return; }
+        showToast(who + ' · ' + per + '血糖已记录 ' + g + ' mmol/L');
+      } else if(curMetric === 'bp'){
+        var sy = num('vSys'), di = num('vDia');
+        if(!(sy >= 60 && sy <= 260)){ showToast('请输入有效的收缩压（60–260）'); return; }
+        if(!(di >= 30 && di <= 160)){ showToast('请输入有效的舒张压（30–160）'); return; }
+        if(sy <= di){ showToast('收缩压应高于舒张压'); return; }
+        showToast(who + ' · 血压已记录 ' + sy + '/' + di + ' mmHg');
+      } else if(curMetric === 'bmi'){
+        var ht = num('vHt'), wt = num('vWt');
+        if(!(ht >= 100 && ht <= 220)){ showToast('请输入有效身高（100–220 cm）'); return; }
+        if(!(wt >= 20 && wt <= 200)){ showToast('请输入有效体重（20–200 kg）'); return; }
+        syncBmi();
+        showToast(who + ' · BMI 已记录 ' + document.getElementById('bmiOut').textContent + ' kg/m²');
+      } else {
+        var a = num('vA1c');
+        if(!(a >= 3 && a <= 20)){ showToast('请输入 3 – 20 之间的糖化值'); return; }
+        showToast(who + ' · 糖化已记录 ' + a + ' %');
+      }
+      var tm = document.getElementById('rcTime');
+      if(tm && !tm.value.trim()) tm.value = nowStr();
+      clearFields();
+    });
+  }
+
+  // 登录
+  var codeBtn = document.getElementById('codeBtn');
+  var codeLeft = 0, codeTimer;
+  if(codeBtn){
+    codeBtn.addEventListener('click', function(){
+      var p = document.getElementById('loginPhone').value.trim();
+      if(!/^1\d{10}$/.test(p)){ showToast('请输入 11 位手机号'); return; }
+      if(codeLeft > 0) return;
+      codeLeft = 60;
+      codeBtn.textContent = codeLeft + 's 后重发';
+      showToast('验证码已发送至 ' + p.slice(0,3) + '****' + p.slice(7));
+      codeTimer = setInterval(function(){
+        codeLeft--;
+        codeBtn.textContent = codeLeft > 0 ? codeLeft + 's 后重发' : '获取验证码';
+        if(codeLeft <= 0) clearInterval(codeTimer);
+      }, 1000);
+    });
+  }
+  var agreeBox = document.getElementById('agreeBox');
+  if(agreeBox){
+    agreeBox.addEventListener('click', function(){
+      var on = agreeBox.getAttribute('aria-pressed') === 'true';
+      agreeBox.setAttribute('aria-pressed', on ? 'false' : 'true');
+      agreeBox.classList.toggle('on', !on);
+      agreeBox.innerHTML = on ? '' : '<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>';
+    });
+  }
+
+  // 会话发送
+  var chatInput = document.getElementById('chatInput');
+  var chatSend = document.getElementById('chatSend');
+  var chatBody = document.getElementById('chatBody');
+  function sendMsg(){
+    var v = chatInput.value.trim();
+    if(!v){ showToast('请输入消息内容'); return; }
+    var wrap = document.createElement('div');
+    wrap.className = 'msg me';
+    wrap.innerHTML = '<div class="bub">' + v.replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }) + '</div><div class="t">09:41</div>';
+    chatBody.appendChild(wrap);
+    chatInput.value = '';
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+  if(chatSend){
+    chatSend.addEventListener('click', sendMsg);
+    chatInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ sendMsg(); } });
+  }
+  document.querySelectorAll('.chat-foot .tool, [data-demo]').forEach(function(el){
+    el.addEventListener('click', function(){
+      showToast(el.getAttribute('data-demo') || '演示环境：接入真实媒体通道后可用');
+    });
+  });
+
+  // ============ 业务数据（转诊 / MDT / 异常 / 服务时段） ============
+  function escHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function nowHM(){ var d = new Date(); var h = d.getHours(), m = d.getMinutes(); return (h<10?'0':'') + h + ':' + (m<10?'0':'') + m; }
+  function switchSeg(sid, idx){
+    var sc = document.querySelector('.scr[data-scr="' + sid + '"]');
+    if(!sc) return;
+    var seg = sc.querySelector('.seg');
+    if(!seg) return;
+    var b = seg.querySelectorAll('button')[idx];
+    if(b) b.click();
+  }
+
+  /* ---------- 双向转诊 ---------- */
+  var REF_IN = [
+    { from:'屏南县双溪镇卫生院', time:'今日 09:05', pt:'罗桂香 · 女 66 · 慢性肾脏病 3 期', why:'eGFR 38 mL/min 持续下降，申请肾内科门诊评估。' },
+    { from:'屏南县棠口镇卫生院', time:'昨日 16:40', pt:'陈国平 · 男 68 · 肺癌术后', why:'术后 1 月复查，需胸部 CT 与肿瘤标志物。' },
+    { from:'屏南县古峰镇中心卫生院', time:'11-25 10:20', pt:'郑丽娟 · 女 55 · 慢阻肺急性加重', why:'喘息加重 3 天，血氧 89%，申请呼吸内科住院。' }
+  ];
+  var REF_OUT = [
+    { to:'屏南县古峰镇中心卫生院', time:'今日 08:20', pt:'黄秀英 · 女 74 · 高血压 3 级', why:'血压已稳定 2 周，转基层继续管理；带药 28 天，2 周后复查。' },
+    { to:'屏南县双溪镇卫生院', time:'11-25 15:10', pt:'傅明辉 · 男 56 · 糖尿病前期', why:'已完成 OGTT 与并发症筛查，转基层做生活方式干预与半年随访。' }
+  ];
+  var REF_DONE = [
+    { type:'上转 · 已完成', from:'屏南县双溪镇卫生院', to:'屏南县人民医院', pt:'吴建明 · 男 59 · 结直肠癌', date:'11-24', why:'排便习惯改变 3 月，肠镜提示结肠占位，申请肿瘤科进一步诊治。', state:'11-24 09:40 已接收，收治肿瘤科；接收人 李国强' },
+    { type:'下转 · 已完成', from:'屏南县人民医院', to:'屏南县棠口镇卫生院', pt:'江秀英 · 女 72 · 高血压', date:'11-22', why:'血压达标 4 周，下转基层纳入慢病随访，每月复测血压与用药依从性。', state:'11-22 14:20 对方已接收；接收人 棠口镇卫生院 林医生' }
+  ];
+
+  function refInCard(it, i){
+    return '<div class="rcard">'
+      + '<div class="rc-top"><span class="rc-type">上转 · 待接收</span><span class="rc-st">' + it.time + '</span></div>'
+      + '<div class="rc-route"><b>' + it.from + '</b><span class="ar">→</span><b>屏南县人民医院</b></div>'
+      + '<p style="font-size:13.5px;font-weight:600">' + it.pt + '</p>'
+      + '<p class="rc-b" style="margin-top:4px">' + it.why + '</p>'
+      + '<div class="rc-ops">'
+      + '<button data-ref="reject" data-i="' + i + '">退回</button>'
+      + '<button class="pri" data-ref="accept" data-i="' + i + '">接收患者</button>'
+      + '</div></div>';
+  }
+  function refOutCard(it, i){
+    return '<div class="rcard">'
+      + '<div class="rc-top"><span class="rc-type dn">下转 · 待对方接收</span><span class="rc-st">' + it.time + '</span></div>'
+      + '<div class="rc-route"><b>屏南县人民医院</b><span class="ar">→</span><b>' + it.to + '</b></div>'
+      + '<p style="font-size:13.5px;font-weight:600">' + it.pt + '</p>'
+      + '<p class="rc-b" style="margin-top:4px">' + it.why + '</p>'
+      + '<div class="rc-ops">'
+      + '<button data-ref="withdraw" data-i="' + i + '">撤回</button>'
+      + '<button data-detail data-dtype="下转 · 待对方接收" data-dpatient="' + escHtml(it.pt) + '" data-droute="屏南县人民医院 → ' + it.to + '" data-dreason="' + escHtml(it.why) + '" data-dstate="已提交，等待' + it.to + '接收（' + it.time + '）">查看</button>'
+      + '</div></div>';
+  }
+  function refDoneCard(it){
+    var tagCls = it.type.indexOf('上转') > -1 ? 'rc-type ok' : 'rc-type ok dn';
+    return '<div class="rcard">'
+      + '<div class="rc-top"><span class="' + tagCls + '">' + it.type + '</span><span class="rc-st">' + it.date + '</span></div>'
+      + '<div class="rc-route"><b>' + it.from + '</b><span class="ar">→</span><b>' + it.to + '</b></div>'
+      + '<p style="font-size:13.5px;font-weight:600">' + it.pt + '</p>'
+      + '<p class="rc-b" style="margin-top:4px">' + it.why + '</p>'
+      + '<div class="rc-ops"><button class="wide" data-detail data-dtype="' + it.type + '" data-dpatient="' + escHtml(it.pt) + '" data-droute="' + it.from + ' → ' + it.to + '" data-dreason="' + escHtml(it.why) + '" data-dstate="' + escHtml(it.state) + '">查看转诊单</button></div>'
+      + '</div>';
+  }
+  function renderRef(){
+    var inEl = document.getElementById('refIn');
+    if(!inEl) return;
+    inEl.innerHTML = REF_IN.length ? REF_IN.map(refInCard).join('') : '<p class="empty">暂无待接收的转入申请</p>';
+    document.getElementById('refOut').innerHTML = REF_OUT.length ? REF_OUT.map(refOutCard).join('') : '<p class="empty">暂无转出中的申请</p>';
+    document.getElementById('refDone').innerHTML = REF_DONE.length ? REF_DONE.map(refDoneCard).join('') : '<p class="empty">暂无已完成的转诊</p>';
+    var ci = document.getElementById('cntIn'), co = document.getElementById('cntOut');
+    if(ci) ci.textContent = REF_IN.length;
+    if(co) co.textContent = REF_OUT.length;
+  }
+
+  (function(){
+    var sc = document.querySelector('.scr[data-scr="referral"]');
+    if(!sc) return;
+    sc.addEventListener('click', function(e){
+      var b = e.target.closest('[data-ref]');
+      if(!b) return;
+      var i = parseInt(b.getAttribute('data-i'), 10);
+      var act = b.getAttribute('data-ref');
+      var name = '';
+      if(act === 'accept'){
+        var it = REF_IN.splice(i, 1)[0];
+        name = it.pt.split(' · ')[0];
+        REF_DONE.unshift({ type:'上转 · 已完成', from:it.from, to:'屏南县人民医院', pt:it.pt, date:'今日', why:it.why,
+          state:'今日 ' + nowHM() + ' 已接收，患者已进入本院在管列表；接收人 李国强' });
+        showToast('已接收 ' + name + '，患者进入在管列表');
+        renderRef();
+        switchSeg('referral', 2);
+        return;
+      }
+      if(act === 'reject'){
+        var rj = REF_IN.splice(i, 1)[0];
+        name = rj.pt.split(' · ')[0];
+        showToast('已退回 ' + name + '，转出机构可修改后重新提交');
+        renderRef();
+        return;
+      }
+      if(act === 'withdraw'){
+        var wd = REF_OUT.splice(i, 1)[0];
+        name = wd.pt.split(' · ')[0];
+        showToast('已撤回 ' + name + ' 的转出申请');
+        renderRef();
+        return;
+      }
+    });
+    renderRef();
+  })();
+
+  /* ---------- MDT 会诊 ---------- */
+  var MDT_LIVE = [
+    { pt:'陈国平 · 肺癌术后辅助治疗方案', who:'陈国平 · 男 68 · 肺癌术后', start:'09:20 开始', unread:4,
+      parts:'肿瘤科 郑文彬 · 呼吸科 何敏 · 影像科 林哲 · 病理科 吴丹',
+      issue:'pT2N1M0 是否行辅助化疗',
+      data:'胸部 CT（11-23）、病理报告（11-22）、血常规与肝肾功能（11-26）' }
+  ];
+  var MDT_WAIT = [
+    { pt:'吴建明 · 直肠癌术前分期讨论', who:'吴建明 · 男 59 · 直肠癌', when:'今日 15:00',
+      parts:'胃肠外科 张宏 · 肿瘤科 郑文彬 · 影像科 林哲', issue:'是否行新辅助放化疗后再手术',
+      data:'盆腔 MRI（11-25）、肠镜病理（11-24）', place:'会议室 3 楼 MDT-2' },
+    { pt:'林淑芬 · 糖尿病足多学科评估', who:'林淑芬 · 女 62 · 糖尿病足', when:'11-28 10:00',
+      parts:'内分泌科 李国强 · 血管外科 李铮 · 感染科 周颖', issue:'创面感染控制与血运重建时机',
+      data:'足部照片（11-26）、下肢 CTA（11-25）、分泌物培养（11-24）', place:'' }
+  ];
+  var MDT_DONE = [
+    { pt:'黄秀英 · 高血压合并慢性肾病用药调整', who:'黄秀英 · 女 74 · 高血压 3 级合并 CKD 3 期', when:'11-24',
+      parts:'心内科 林哲 · 肾内科 吴丹 · 临床药学 周颖', issue:'降压方案与肾功能保护的平衡',
+      data:'肾功能（10-28）、尿蛋白定量（10-28）、家庭血压记录（10-20 至 11-23）',
+      state:'11-24 16:00 结束；结论已同步至患者档案',
+      concl:'结论：停用 ACEI，改用 ARB 并减量；2 周复查肌酐与血钾。' },
+    { pt:'罗桂香 · CKD 3 期进展评估', who:'罗桂香 · 女 66 · 慢性肾脏病 3 期', when:'10-29',
+      parts:'肾内科 吴丹 · 内分泌科 李国强 · 营养科 何敏', issue:'eGFR 持续下降的原因与干预',
+      data:'eGFR 趋势（近 6 月）、尿蛋白、肾脏超声', state:'10-29 15:30 结束；结论已同步至患者档案',
+      concl:'结论：控制蛋白摄入，加用 SGLT2 抑制剂，1 个月复查 eGFR。' }
+  ];
+  var MDT_SCHED = [
+    { t:'09:20', n:'陈国平 · 肺癌术后', s:'live' },
+    { t:'15:00', n:'吴建明 · 直肠癌术前分期', s:'wait' },
+    { t:'明日', n:'林淑芬 · 糖尿病足评估', s:'wait' }
+  ];
+
+  function mdtCaseAttrs(kind, it){
+    return ' data-case data-dtype="MDT · ' + kind + '" data-dpatient="' + escHtml(it.who) + '" data-dissue="' + escHtml(it.issue)
+      + '" data-dpart="' + escHtml(it.parts) + '" data-ddata="' + escHtml(it.data) + '" data-dstate="'
+      + escHtml((it.state || '') + (it.start ? it.start + ' 开始' : '') + (it.when ? (it.state ? '' : '定于 ' + it.when + ' 开始') : '')) + '"';
+  }
+  function mdtLiveCard(it, i){
+    return '<div class="rcard">'
+      + '<div class="rc-top"><span class="rc-type md">MDT · 进行中</span><span class="rc-st">' + it.start + ' · 未读 ' + it.unread + ' 条</span></div>'
+      + '<p style="font-size:13.5px;font-weight:600;margin-bottom:4px">' + it.pt + '</p>'
+      + '<p class="rc-b">参与：' + it.parts + '</p>'
+      + '<p class="rc-b" style="margin-top:4px">议题：' + it.issue + ' · 已上传病理与胸部 CT</p>'
+      + '<div class="rc-ops">'
+      + '<button' + mdtCaseAttrs('进行中', it) + '>查看资料</button>'
+      + '<button class="pri" data-room="' + i + '">进入会诊</button>'
+      + '</div></div>';
+  }
+  function mdtWaitCard(it, i){
+    return '<div class="rcard">'
+      + '<div class="rc-top"><span class="rc-type md">MDT · 待开始</span><span class="rc-st">' + it.when + '</span></div>'
+      + '<p style="font-size:13.5px;font-weight:600;margin-bottom:4px">' + it.pt + '</p>'
+      + '<p class="rc-b">参与：' + it.parts + '</p>'
+      + '<p class="rc-b" style="margin-top:4px">议题：' + it.issue + '</p>'
+      + '<div class="rc-ops">'
+      + '<button' + mdtCaseAttrs('待开始', it) + '>查看资料</button>'
+      + '<button data-toast="已提醒参会专家，会诊前 30 分钟再次通知">提醒参会</button>'
+      + '</div></div>';
+  }
+  function mdtDoneCard(it){
+    return '<div class="rcard">'
+      + '<div class="rc-top"><span class="rc-type md">MDT · 已结束</span><span class="rc-st">' + it.when + '</span></div>'
+      + '<p style="font-size:13.5px;font-weight:600;margin-bottom:4px">' + it.pt + '</p>'
+      + '<p class="rc-b">' + it.concl + '</p>'
+      + '<div class="rc-ops"><button class="wide"' + mdtCaseAttrs('已结束', it) + '>查看会诊结论</button></div>'
+      + '</div>';
+  }
+  function schedRow(it){
+    var cls = it.s === 'live' ? 'tag live' : 'tag';
+    var label = it.s === 'live' ? '进行中' : '待开始';
+    return '<button class="srow"' + it.caseAttrs + '><span class="t">' + it.t + '</span><span class="n">' + it.n + '</span><span class="' + cls + '">' + label + '</span></button>';
+  }
+  function renderMdt(){
+    var liveEl = document.getElementById('mdtLive');
+    if(!liveEl) return;
+    liveEl.innerHTML = MDT_LIVE.length ? MDT_LIVE.map(mdtLiveCard).join('') : '<p class="empty">暂无进行中的会诊</p>';
+    document.getElementById('mdtWait').innerHTML = MDT_WAIT.length ? MDT_WAIT.map(mdtWaitCard).join('') : '<p class="empty">暂无待开始的会诊</p>';
+    document.getElementById('mdtDone').innerHTML = MDT_DONE.length ? MDT_DONE.map(mdtDoneCard).join('') : '<p class="empty">暂无已结束的会诊</p>';
+    document.getElementById('mdtSched').innerHTML = MDT_SCHED.map(schedRow).join('');
+    document.getElementById('cntLive').textContent = MDT_LIVE.length;
+    document.getElementById('cntWait').textContent = MDT_WAIT.length;
+    var hint = document.getElementById('schedHint');
+    if(hint) hint.textContent = '共 ' + MDT_SCHED.length + ' 场';
+  }
+
+  // 会诊室
+  var ROOM_SAMPLE = [
+    { who:'肿瘤科 郑文彬', text:'病理为腺癌，PD-L1 40%，建议含铂双药 4 周期后评估疗效。' },
+    { who:'呼吸科 何敏', text:'术后肺功能可耐受，注意第 2 周期前复查血象与肝功能。' }
+  ];
+  var roomMsgs = [];
+  function renderRoom(){
+    var el = document.getElementById('roomMsgs');
+    if(!el) return;
+    el.innerHTML = roomMsgs.map(function(m){
+      return '<div class="room-msg' + (m.me ? ' me' : '') + '"><div class="who">' + m.who + '</div>' + m.text + '</div>';
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+  function openRoom(i){
+    var it = MDT_LIVE[i];
+    if(!it) return;
+    document.getElementById('roomTitle').textContent = it.pt;
+    document.getElementById('roomMeta').textContent = '参与：' + it.parts;
+    roomMsgs = ROOM_SAMPLE.map(function(m){ return { who:m.who, text:m.text, me:false }; });
+    renderRoom();
+    openSheet(document.getElementById('sheetRoom'));
+  }
+  (function(){
+    var send = document.getElementById('roomSend');
+    if(!send) return;
+    function doSend(){
+      var input = document.getElementById('roomInput');
+      var t = input.value.trim();
+      if(!t){ showToast('请输入会诊意见'); return; }
+      roomMsgs.push({ who:'李国强（我）', text:t, me:true });
+      input.value = '';
+      renderRoom();
+      showToast('意见已发送至会诊组');
+    }
+    send.addEventListener('click', doSend);
+    document.getElementById('roomInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') doSend(); });
+  })();
+
+  (function(){
+    var sc = document.querySelector('.scr[data-scr="mdt"]');
+    if(!sc) return;
+    sc.addEventListener('click', function(e){
+      var r = e.target.closest('[data-room]');
+      if(r){ openRoom(parseInt(r.getAttribute('data-room'), 10)); return; }
+    });
+    renderMdt();
+  })();
+
+  // 发起 MDT：提交后进入「待开始」
+  (function(){
+    var btn = document.getElementById('mdSubmit');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var pt = document.getElementById('mdPt').value;
+      var issue = document.getElementById('mdIssue').value.trim();
+      var time = document.getElementById('mdTime').value.trim();
+      if(!pt){ showToast('请选择会诊患者'); return; }
+      if(issue.length < 5){ showToast('请填写会诊议题（不少于 5 字）'); return; }
+      var depts = [].filter.call(document.querySelectorAll('#sheetMdt .chips .chip[aria-pressed="true"]'), function(x){ return !x.getAttribute('data-dir'); });
+      if(depts.length < 2){ showToast('请至少邀请 2 个科室'); return; }
+      if(!time){ showToast('请填写会诊时间'); return; }
+      var deptTxt = depts.map(function(d){ return d.textContent.trim(); }).join(' · ');
+      var ptName = pt.split(' · ')[0];
+      MDT_WAIT.unshift({
+        pt: ptName + ' · ' + issue,
+        who: pt,
+        when: time.replace('2026-', '').replace(/-/g, '-'),
+        parts: deptTxt + ' · 发起人 李国强',
+        issue: issue,
+        data: '待参会专家上传',
+        place: ''
+      });
+      MDT_SCHED.push({ t: time.slice(11) || '待定', n: ptName + ' · ' + issue.slice(0, 8), s: 'wait', caseAttrs:'' });
+      renderMdt();
+      closeSheets();
+      document.getElementById('mdIssue').value = '';
+      switchSeg('mdt', 1);
+      showToast('已发起 MDT，已进入「待开始」');
+      var list = document.getElementById('mdtWait');
+      if(list) list.scrollTop = 0;
+    });
+  })();
+
+  /* ---------- 指标异常 ---------- */
+  var ABN = [
+    { f:'glucose critical', tag:'危急 · 居家', lvl:'alert', pt:'林淑芬 · 空腹血糖', val:'11.8', unit:'mmol/L', up:true,
+      flag:'↑ 高于目标 7.0', note:'连续 3 次空腹 > 10.0 · 责任医师 李国强', time:'今日 06:40' },
+    { f:'bp', tag:'高 · 居家', lvl:'warn', pt:'黄秀英 · 血压', val:'168/98', unit:'mmHg', up:true,
+      flag:'↑ 高于目标 140/90', note:'晨峰连续 2 日升高 · 已在服用氨氯地平 5mg', time:'昨日 21:10' },
+    { f:'renal', tag:'院内 LIS', lvl:'info', pt:'罗桂香 · eGFR', val:'38', unit:'mL/min/1.73m²', up:true,
+      flag:'↓ 低于参考 90', note:'较 3 月前下降 12 · 慢性肾脏病 3 期', time:'11-25 10:26' },
+    { f:'oxygen', tag:'已处理', lvl:'info', pt:'郑丽娟 · 血氧饱和度', val:'89', unit:'%', up:false,
+      flag:'', note:'已电话随访，指导吸入装置使用并调整氧疗时长。', time:'11-26 15:02 · 李国强', handled:true, handledAt:'11-26 15:02 · 李国强' }
+  ];
+
+  function abnCard(it, i){
+    var handled = !!it.handled;
+    var border = ' style="border-left:3px solid var(--alert)"';
+    if(it.lvl === 'warn') border = ' style="border-left:3px solid #C97A6B"';
+    if(it.lvl === 'info') border = '';
+    var tagStyle = (it.lvl === 'info' && !handled) ? ' style="background:var(--blue-bg);color:var(--blue)"' : (handled ? '' : ' style="background:var(--alert-bg);color:var(--alert)"');
+    return '<div class="rcard"' + (handled ? ' style="opacity:.62"' : border) + ' data-f="' + it.f + '">'
+      + '<div class="rc-top"><span class="rc-type' + (handled ? ' dn' : '') + '"' + (handled ? '' : tagStyle) + '>' + (handled ? '已处理' : it.tag) + '</span>'
+      + '<span class="rc-st">' + (handled ? it.handledAt : it.time) + '</span></div>'
+      + '<p style="font-size:14px;font-weight:600">' + it.pt + '</p>'
+      + '<div class="metric" style="margin-top:3px"><span class="v' + (it.up && !handled ? ' up' : '') + '">' + it.val + '</span><span class="u">' + it.unit + '</span>'
+      + (it.flag ? '<span class="flag">' + it.flag + '</span>' : '') + '</div>'
+      + '<p class="rc-b" style="margin-top:3px">' + it.note + '</p>'
+      + (handled ? '' : '<div class="rc-ops">'
+          + '<button data-abn="handle" data-i="' + i + '">标记已处理</button>'
+          + '<button data-abn="follow" data-i="' + i + '">' + (it.followed ? '已发起随访' : '发起随访') + '</button>'
+          + '<button class="pri" data-go="referral">转诊</button>'
+          + '</div>')
+      + '</div>';
+  }
+  function renderAbn(){
+    var list = document.getElementById('abnList');
+    if(!list) return;
+    list.innerHTML = ABN.map(abnCard).join('');
+    var pending = ABN.filter(function(a){ return !a.handled; }).length;
+    var pEl = document.getElementById('abnPending');
+    if(pEl) pEl.textContent = pending;
+    var allEl = document.getElementById('abnAllCnt');
+    if(allEl) allEl.textContent = ABN.length;
+  }
+  (function(){
+    var sc = document.querySelector('.scr[data-scr="abnormal"]');
+    if(!sc) return;
+    sc.addEventListener('click', function(e){
+      var b = e.target.closest('[data-abn]');
+      if(!b) return;
+      var i = parseInt(b.getAttribute('data-i'), 10);
+      var act = b.getAttribute('data-abn');
+      if(act === 'handle'){
+        ABN[i].handled = true;
+        ABN[i].handledAt = '今日 ' + nowHM() + ' · 李国强';
+        renderAbn();
+        showToast('已标记处理，记录留痕');
+        if(typeof scFilter === 'function') scFilter(sc);
+        return;
+      }
+      if(act === 'follow'){
+        ABN[i].followed = true;
+        renderAbn();
+        showToast('已发起随访任务');
+        if(typeof scFilter === 'function') scFilter(sc);
+        return;
+      }
+    });
+    renderAbn();
+  })();
+
+  /* ---------- 在线服务时段 ---------- */
+  var SERV = { days:[true,true,true,true,true,false,false], start:'08:00', end:'17:30' };
+  function dayText(days){
+    var names = ['周一','周二','周三','周四','周五','周六','周日'];
+    var sel = [];
+    days.forEach(function(v, i){ if(v) sel.push(i); });
+    if(!sel.length) return '未设置服务日';
+    var parts = [], start = sel[0], prev = sel[0];
+    for(var k = 1; k < sel.length; k++){
+      if(sel[k] === prev + 1){ prev = sel[k]; continue; }
+      parts.push(start === prev ? names[start] : names[start] + '至' + names[prev]);
+      start = prev = sel[k];
+    }
+    parts.push(start === prev ? names[start] : names[start] + '至' + names[prev]);
+    return parts.join('、');
+  }
+  function applyServ(){
+    var wrap = document.querySelector('.serv-times');
+    if(wrap){
+      [].forEach.call(wrap.children, function(el, i){
+        el.className = 'd' + (SERV.days[i] ? ' on' : '');
+      });
+    }
+    var note = document.querySelector('.serv-note');
+    if(note) note.textContent = dayText(SERV.days) + ' ' + SERV.start + '–' + SERV.end + ' · 非服务时间患者可留言，次日 ' + SERV.start + ' 前回复。';
+  }
+  (function(){
+    var save = document.getElementById('servSave');
+    if(!save) return;
+    document.addEventListener('click', function(e){
+      if(!e.target.closest('[data-sheet="service"]')) return;
+      var days = document.getElementById('servDays');
+      if(days){
+        [].forEach.call(days.querySelectorAll('.chip'), function(c, i){
+          c.setAttribute('aria-pressed', SERV.days[i] ? 'true' : 'false');
+        });
+      }
+      document.getElementById('servStart').value = SERV.start;
+      document.getElementById('servEnd').value = SERV.end;
+      openSheet(document.getElementById('sheetService'));
+    });
+    save.addEventListener('click', function(){
+      var days = document.getElementById('servDays');
+      var tmp = [];
+      [].forEach.call(days.querySelectorAll('.chip'), function(c){ tmp.push(c.getAttribute('aria-pressed') === 'true'); });
+      if(tmp.filter(Boolean).length === 0){ showToast('请至少选择一个服务日'); return; }
+      var st = document.getElementById('servStart').value, en = document.getElementById('servEnd').value;
+      if(!/^\d{1,2}:\d{2}$/.test(st) || !/^\d{1,2}:\d{2}$/.test(en)){ showToast('请按 08:00 格式填写时间'); return; }
+      if(st >= en){ showToast('结束时间需晚于开始时间'); return; }
+      SERV.days = tmp; SERV.start = st; SERV.end = en;
+      applyServ();
+      closeSheets();
+      showToast('服务时段已更新');
+    });
+  })();
+
+  // 医生二维码（演示图案，非真实码值）
+  (function buildQR(){
+    var box = document.getElementById('qrBox');
+    if(!box) return;
+    var n = 25, s = 4, seed = 20261113, d = '';
+    function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    function reserved(x, y){ return (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8); }
+    for(var y = 0; y < n; y++){
+      for(var x = 0; x < n; x++){
+        if(reserved(x, y)) continue;
+        if(y > n/2 - 4 && y < n/2 + 3 && x > n/2 - 4 && x < n/2 + 3) continue;
+        if(rnd() > 0.52){ d += '<rect x="' + x*s + '" y="' + y*s + '" width="' + s + '" height="' + s + '"/>'; }
+      }
+    }
+    function finder(ox, oy){
+      return '<rect x="' + ox*s + '" y="' + oy*s + '" width="' + 7*s + '" height="' + 7*s + '" rx="' + s*1.5 + '" fill="none" stroke="#3E2C1E" stroke-width="' + s + '"/>'
+           + '<rect x="' + (ox+2)*s + '" y="' + (oy+2)*s + '" width="' + 3*s + '" height="' + 3*s + '" rx="' + s*.6 + '" fill="#3E2C1E"/>';
+    }
+    var size = n*s;
+    box.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="96" height="96" role="img" aria-label="医生二维码">'
+      + '<rect width="' + size + '" height="' + size + '" fill="#fff"/>'
+      + '<g fill="#3E2C1E">' + d + '</g>'
+      + finder(0,0) + finder(n-7,0) + finder(0,n-7)
+      + '<rect x="' + (n/2-3)*s + '" y="' + (n/2-3)*s + '" width="' + 6*s + '" height="' + 6*s + '" rx="' + s + '" fill="#B76B3A"/>'
+      + '<path d="M' + (n/2-1.3)*s + ' ' + (n/2)*s + ' H' + (n/2+1.3)*s + ' M' + (n/2)*s + ' ' + (n/2-1.3)*s + ' V' + (n/2+1.3)*s + '" stroke="#fff" stroke-width="' + s*.7 + '" stroke-linecap="round"/>'
+      + '</svg>';
+  })();
+
+  // 点开某条消息后清除该条的未读红点（底部“消息”角标同步递减，归零即隐藏）
+  (function readDot(){
+    var list = document.querySelector('.scr[data-scr="messages"]');
+    var tab = document.querySelector('#tabbar .tab[data-go="messages"]');
+    if(!list || !tab) return;
+    function syncBadge(){
+      var total = 0;
+      [].forEach.call(list.querySelectorAll('.conv .un'), function(el){
+        total += parseInt(el.textContent, 10) || 0;
+      });
+      var bdg = tab.querySelector('.bdg');
+      if(!bdg) return;
+      if(total > 0){ bdg.textContent = total; bdg.style.display = ''; }
+      else{ bdg.style.display = 'none'; }
+    }
+    list.addEventListener('click', function(e){
+      var conv = e.target.closest('.conv');
+      if(!conv) return;
+      var un = conv.querySelector('.un');
+      if(!un) return;
+      un.parentNode.removeChild(un);
+      syncBadge();
+    }, true);
+  })();
+
+})();
+</script>
+</body>
+</html>

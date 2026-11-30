@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>屏南县全民健康数据驾驶舱</title>
+<style>
+/* ===================== 基础 ===================== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050b18;
+  --panel:rgba(15,32,58,.72);
+  --line:rgba(56,189,248,.16);
+  --text:#dbeafe;
+  --muted:#7f9bc0;
+  --cyan:#22d3ee;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --violet:#a78bfa;
+  --pink:#f472b6;
+}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 12% -10%,rgba(34,211,238,.14),transparent 60%),
+    radial-gradient(1000px 600px at 88% 0%,rgba(59,130,246,.16),transparent 62%),
+    radial-gradient(900px 700px at 50% 110%,rgba(16,185,129,.10),transparent 60%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:18px 22px 40px;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(56,189,248,.35);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===================== 自定义悬浮提示框 ===================== */
+.custom-tooltip{
+  position:fixed;top:0;left:0;
+  background:rgba(15,32,58,.92);border:1px solid rgba(56,189,248,.35);
+  color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;
+  pointer-events:none;z-index:9999;opacity:0;transition:opacity .15s;
+  box-shadow:0 4px 14px rgba(0,0,0,.5);backdrop-filter:blur(6px);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+  transform:translate(10px, 10px);
+}
+
+/* ===================== 头部 ===================== */
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:18px;flex-wrap:wrap;margin-bottom:16px;
+  padding:14px 22px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(59,130,246,.10) 45%,rgba(16,185,129,.10));
+  border:1px solid var(--line);
+  box-shadow:0 0 40px rgba(34,211,238,.08) inset;
+}
+.title-wrap{display:flex;align-items:center;gap:14px}
+.app-title{font-size:20px;font-weight:700;letter-spacing:1px}
+.header-right{display:flex;align-items:center;gap:20px}
+.clock{text-align:right;font-variant-numeric:tabular-nums}
+.clock-time{font-size:20px;font-weight:600;color:var(--cyan);letter-spacing:1px}
+.clock-date{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ===================== 标签页 ===================== */
+.tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.tab{
+  cursor:pointer;border:1px solid var(--line);background:rgba(15,32,58,.55);
+  color:var(--muted);padding:10px 24px;border-radius:12px;font-size:14px;
+  font-weight:600;letter-spacing:.5px;transition:all .25s;
+  font-family:inherit;
+}
+.tab:hover{color:var(--text);border-color:rgba(56,189,248,.4)}
+.tab.active{
+  color:#04121f;border-color:transparent;
+  background:linear-gradient(120deg,var(--cyan),#38bdf8 60%,var(--blue));
+  box-shadow:0 6px 22px rgba(34,211,238,.35);
+}
+
+/* ===================== 栅格 ===================== */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.span-12{grid-column:span 12}
+.span-7{grid-column:span 7}
+.span-6{grid-column:span 6}
+.span-5{grid-column:span 5}
+.span-4{grid-column:span 4}
+
+/* ===================== 面板 ===================== */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  position:relative;
+  backdrop-filter:blur(6px);
+  box-shadow:0 8px 30px rgba(0,0,0,.32);
+}
+.panel::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(34,211,238,.7),transparent);
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-bottom:1px solid rgba(56,189,248,.10);
+}
+.panel-head h3{
+  font-size:14px;font-weight:600;letter-spacing:.6px;color:#e8f6ff;
+  display:flex;align-items:center;gap:9px;
+}
+.panel-head h3::before{
+  content:"";width:4px;height:14px;border-radius:2px;
+  background:linear-gradient(180deg,var(--cyan),var(--blue));
+  box-shadow:0 0 10px rgba(34,211,238,.8);
+}
+.panel-body{
+  padding:14px 16px;flex:1;
+  display:flex;flex-direction:column;gap:12px;
+  /* 核心修复：确保 flex 容器内的内容不会溢出撑破面板 */
+  min-height: 0; 
+  overflow: hidden;
+}
+
+/* ===================== KPI ===================== */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.kpi{
+  position:relative;display:flex;align-items:center;gap:12px;
+  padding:14px;border-radius:12px;
+  background:linear-gradient(150deg,rgba(34,211,238,.10),rgba(15,32,58,.35));
+  border:1px solid rgba(56,189,248,.18);
+  overflow:hidden;transition:transform .25s,box-shadow .25s;
+}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(34,211,238,.18)}
+.kpi::after{
+  content:"";position:absolute;right:-24px;bottom:-24px;width:74px;height:74px;
+  border-radius:50%;background:var(--kc,rgba(34,211,238,.4));opacity:.13;
+}
+.kpi-icon{
+  width:38px;height:38px;flex:0 0 auto;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:var(--kc);
+  background:color-mix(in srgb,var(--kc) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--kc) 35%,transparent);
+}
+.kpi-value{
+  font-size:22px;font-weight:700;letter-spacing:.5px;line-height:1.1;
+  font-variant-numeric:tabular-nums;color:#fff;
+  text-shadow:0 0 18px color-mix(in srgb,var(--kc) 55%,transparent);
+}
+.kpi-label{font-size:11.5px;color:var(--muted);margin-top:4px;letter-spacing:.3px}
+
+/* ===================== 柱状图 ===================== */
+.chart-bars{
+  flex:1;display:flex;align-items:flex-end;justify-content:space-around;
+  gap:10px;min-height:170px;padding-top:8px;
+}
+.bar-col{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  height:100%;min-width:0;
+}
+.bar-total{font-size:11px;color:#cfe9ff;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.bar-track{
+  flex:1;width:100%;max-width:44px;display:flex;flex-direction:column;
+  justify-content:flex-end;gap:2px;
+}
+.bar-seg{border-radius:3px 3px 0 0;transition:height .8s cubic-bezier(.2,.8,.3,1)}
+.bar-seg.conf{border-radius:3px}
+.bar-name{
+  margin-top:9px;font-size:11.5px;color:var(--muted);white-space:nowrap;
+  letter-spacing:.2px;
+}
+.legend-inline{display:flex;gap:18px;justify-content:center;font-size:11.5px;color:var(--muted)}
+.legend-inline span{display:inline-flex;align-items:center;gap:6px}
+.legend-inline i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+/* ===================== 地图 ===================== */
+.map-wrap{display:flex;gap:16px;flex:1;min-height:0}
+.map-svg{flex:1.15;min-width:0;width:100%}
+.map-name{fill:#d8f3ff;font-size:11px;font-weight:600;text-anchor:middle;letter-spacing:.3px;pointer-events:none;}
+.map-val{fill:#8ed8ff;font-size:10.5px;text-anchor:middle;font-variant-numeric:tabular-nums;pointer-events:none;}
+.town{cursor:pointer;}
+.town:hover path{filter:brightness(1.35)}
+
+.hbar-list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
+.hbar-row{display:flex;align-items:center;gap:9px;font-size:11.5px;cursor:pointer;}
+.hbar-name{width:92px;flex:0 0 auto;color:var(--muted);text-align:right;font-size:11px;white-space:nowrap}
+.hbar-track{flex:1;height:9px;border-radius:6px;background:rgba(56,189,248,.10);overflow:hidden}
+.hbar-fill{
+  height:100%;border-radius:6px;
+  background:linear-gradient(90deg,rgba(59,130,246,.95),var(--cyan));
+  box-shadow:0 0 12px rgba(34,211,238,.45);
+  transition:width .9s cubic-bezier(.2,.8,.3,1);
+}
+.hbar-val{width:52px;flex:0 0 auto;text-align:right;color:#cfe9ff;font-variant-numeric:tabular-nums}
+
+/* ===================== 环形图 ===================== */
+.donut-row{display:flex;align-items:center;gap:14px;flex:1;min-height:0;flex-wrap:wrap}
+.donut{width:140px;height:140px;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(34,211,238,.18))}
+.donut path{cursor:pointer;transition:opacity .2s;}
+.donut path:hover{opacity:0.85;}
+.donut-center-value{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle;font-variant-numeric:tabular-nums;pointer-events:none;}
+.donut-center-label{fill:#7f9bc0;font-size:7px;text-anchor:middle;letter-spacing:.5px;pointer-events:none;}
+.legend{flex:1;display:flex;flex-direction:column;gap:6px;min-width:130px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.legend-name{color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend-val{color:#dbeafe;font-variant-numeric:tabular-nums}
+.legend-pct{color:var(--cyan);width:44px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ===================== 分段切换 ===================== */
+.seg-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.seg{
+  cursor:pointer;font-family:inherit;font-size:11.5px;color:var(--muted);
+  background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.18);
+  padding:4px 10px;border-radius:8px;transition:all .2s;white-space:nowrap;
+}
+.seg:hover{color:var(--text);border-color:rgba(56,189,248,.42)}
+.seg.active{
+  color:#04121f;border-color:transparent;font-weight:700;
+  background:linear-gradient(120deg,var(--cyan),#38bdf8);
+  box-shadow:0 3px 14px rgba(34,211,238,.35);
+}
+
+/* ===================== 滚动列表 ===================== */
+.scroll-viewport{
+  flex: 1;
+  min-height: 0; 
+  height: 150px; /* 固定高度基准 */
+  max-height: 170px; /* 限制最大高度 */
+  overflow: hidden;
+  position: relative;
+}
+.scroll-viewport::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:24px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--panel));
+}
+.scroll-inner{animation:scrollUp 26s linear infinite}
+.scroll-viewport:hover .scroll-inner{animation-play-state:paused}
+@keyframes scrollUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.list-row{
+  display:flex;align-items:center;gap:10px;font-size:12px;
+  padding:7px 10px;border-radius:8px;margin-bottom:6px;
+  background:rgba(56,189,248,.055);
+  border:1px solid rgba(56,189,248,.09);
+}
+.list-row .idx{
+  width:18px;height:18px;flex:0 0 auto;border-radius:5px;font-size:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(34,211,238,.16);color:var(--cyan);font-weight:700;
+}
+.list-row .name{width:52px;flex:0 0 auto;color:#e6f4ff;font-weight:600}
+.list-row .mid{flex:1;color:var(--muted);font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-row .time{width:40px;flex:0 0 auto;text-align:right;color:#8fb6d8;font-size:11px;font-variant-numeric:tabular-nums}
+.tag{
+  flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:20px;
+  border:1px solid;letter-spacing:.3px;
+}
+.tag.up{color:var(--amber);border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+.tag.down{color:var(--green);border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12)}
+.tag.danger{color:var(--red);border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.14);animation:blink 1.6s infinite}
+.tag.warn{color:var(--amber);border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.42}}
+
+/* ===================== 转诊/今日数据 ===================== */
+.mini-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mini-stat{
+  padding:12px 10px;border-radius:10px;text-align:center;
+  border:1px solid rgba(56,189,248,.18);
+  background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(15,32,58,.3));
+}
+.mini-stat .v{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(34,211,238,.5)}
+.mini-stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+.mini-stat.up .v{color:#fbbf24;text-shadow:0 0 16px rgba(245,158,11,.5)}
+.mini-stat.down .v{color:#34d399;text-shadow:0 0 16px rgba(16,185,129,.5)}
+
+/* 今日数据特殊布局 */
+.today-layout{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;}
+.today-left{flex:1;display:flex;flex-direction:column;gap:10px;}
+.today-right{flex:1;display:flex;justify-content:center;}
+
+/* ===================== 响应式 ===================== */
+@media (max-width:1500px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:1100px){
+  .span-7,.span-6,.span-5,.span-4{grid-column:span 12}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .map-wrap{flex-direction:column}
+  .today-layout{flex-direction:column;}
+}
+@media (max-width:640px){
+  body{padding:12px}
+  .kpi-grid{grid-template-columns:1fr}
+  .donut{width:120px;height:120px}
+}
+</style>
+</head>
+<body>
+
+<!-- 全局悬浮框 -->
+<div id="globalTooltip" class="custom-tooltip"></div>
+
+<div class="app-header">
+  <div class="title-wrap">
+    <div class="app-title">屏南县全民健康数据驾驶舱</div>
+  </div>
+  <div class="header-right">
+    <div class="clock">
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate">----年--月--日</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-target="screen-chronic">慢病数据驾驶舱</button>
+  <button class="tab" data-target="screen-tumor">肿瘤数据驾驶舱</button>
+</div>
+
+<!-- ============================================================
+     慢病数据驾驶舱
+     ============================================================ -->
+<section id="screen-chronic" class="screen active">
+  <div class="grid">
+
+    <div class="panel span-12">
+      <div class="panel-head"><h3>屏南县域慢病管理数据总览</h3></div>
+      <div class="panel-body">
+        <div class="kpi-grid" id="chronicKpi"></div>
+      </div>
+    </div>
+
+    <div class="panel span-5">
+      <div class="panel-head"><h3>屏南县域常见慢病分布统计</h3></div>
+      <div class="panel-body">
+        <div class="chart-bars" id="diseaseBars"></div>
+        <div class="legend-inline">
+          <span><i style="background:#22d3ee"></i>确诊患者</span>
+          <span><i style="background:#22d3ee;opacity:.42"></i>高危患者</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel span-7">
+      <div class="panel-head"><h3>屏南县域慢病患者区域分布</h3></div>
+      <div class="panel-body">
+        <div class="map-wrap">
+          <svg class="map-svg" id="chronicMap" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="hbar-list" id="townBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel span-4">
+      <div class="panel-head"><h3>慢病患者分级分层统计</h3></div>
+      <div class="panel-body">
+        <div class="seg-tabs" id="layerTabs"></div>
+        <div class="donut-row">
+          <svg class="donut" id="layerDonut"></svg>
+          <div class="legend" id="layerLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel span-4">
+      <div class="panel-head"><h3>医疗机构管理患者占比</h3></div>
+      <div class="panel-body">
+        <div class="hbar-list" id="orgBars"></div>
+      </div>
+    </div>
+
+    <div class="panel span-4">
+      <div class="panel-head"><h3>慢病健康指标监测统计</h3></div>
+      <div class="panel-body" style="gap:8px">
+        <div class="donut-row" style="flex:1">
+          <svg class="donut" id="bpDonut"></svg>
+          <div class="legend" id="bpLegend"></div>
+        </div>
+        <div class="donut-row" style="flex:1">
+          <svg class="donut" id="bgDonut"></svg>
+          <div class="legend" id="bgLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 分级诊疗及转诊统计 -->
+    <div class="panel span-6">
+      <div class="panel-head"><h3>分级诊疗及转诊统计</h3></div>
+      <div class="panel-body" style="gap:10px">
+        <div class="mini-stats">
+          <div class="mini-stat up"><div class="v" id="upCount">0</div><div class="l">今日上转人数</div></div>
+          <div class="mini-stat down"><div class="v" id="downCount">0</div><div class="l">今日下转人数</div></div>
+        </div>
+        <div class="scroll-viewport">
+          <div class="scroll-inner" id="referralList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. 实时危机病人预警 -->
+    <div class="panel span-6">
+      <div class="panel-head"><h3>实时危机病人预警</h3></div>
+      <div class="panel-body">
+        <div class="scroll-viewport">
+          <div class="scroll-inner" id="alertList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     肿瘤数据驾驶舱
+     ============================================================ -->
+<section id="screen-tumor" class="screen">
+  <div class="grid">
+
+    <div class="panel span-12">
+      <div class="panel-head"><h3>肿瘤防治数据概览</h3></div>
+      <div class="panel-body">
+        <div class="kpi-grid" id="tumorKpi"></div>
+      </div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head"><h3>癌种分布统计</h3></div>
+      <div class="panel-body">
+        <div class="hbar-list" id="cancerBars"></div>
+      </div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head"><h3>管理队列分布</h3></div>
+      <div class="panel-body">
+        <div class="donut-row">
+          <svg class="donut" id="cohortDonut" style="width:150px;height:150px"></svg>
+          <div class="legend" id="cohortLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head"><h3>肿瘤患者地区分布</h3></div>
+      <div class="panel-body">
+        <div class="map-wrap">
+          <svg class="map-svg" id="tumorMap" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="hbar-list" id="tumorTownBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head"><h3>医院管理病人比例</h3></div>
+      <div class="panel-body">
+        <div class="hbar-list" id="tumorOrgBars"></div>
+      </div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head"><h3>今日数据</h3></div>
+      <div class="panel-body" style="justify-content:center;">
+        <div class="today-layout">
+          <div class="today-left">
+            <div class="mini-stat" style="padding:16px 10px;">
+              <div class="v" id="todayBlood">0</div>
+              <div class="l">今日血液异常指标初筛人次</div>
+            </div>
+            <div class="mini-stat" style="padding:16px 10px;">
+              <div class="v" id="todayExam">0</div>
+              <div class="l">今日肿瘤相关检查初筛人次</div>
+            </div>
+          </div>
+          <div class="today-right">
+            <div class="donut-row" style="gap:10px;justify-content:center;">
+              <svg class="donut" id="todayDonut" style="width:120px;height:120px"></svg>
+              <div class="legend" id="todayLegend" style="min-width:100px;flex:0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head"><h3>分级诊疗统计</h3></div>
+      <div class="panel-body" style="gap:10px">
+        <div class="mini-stats">
+          <div class="mini-stat up"><div class="v" id="tumorUp">0</div><div class="l">累计上转人数</div></div>
+          <div class="mini-stat down"><div class="v" id="tumorDown">0</div><div class="l">累计下转人数</div></div>
+        </div>
+        <div class="scroll-viewport" style="height: 120px;">
+          <div class="scroll-inner" id="tumorReferralList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   通用工具与极简图标库
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+
+const icons = {
+  user: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></svg>`,
+  hospital: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M9 21V7l3-4 3 4v14M12 9v4M10 11h4"/></svg>`,
+  staff: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  add: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  folder: `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`
+};
+
+/* 全局 Tooltip 逻辑 */
+const tooltipEl = $('#globalTooltip');
+document.addEventListener('mouseover', e => {
+  const target = e.target.closest('[data-tip]');
+  if (target) {
+    tooltipEl.innerHTML = target.getAttribute('data-tip');
+    tooltipEl.style.opacity = '1';
+  }
+});
+document.addEventListener('mousemove', e => {
+  if (tooltipEl.style.opacity === '1') {
+    let left = e.clientX + 15;
+    let top = e.clientY + 15;
+    if (left + tooltipEl.offsetWidth > window.innerWidth) {
+      left = e.clientX - tooltipEl.offsetWidth - 15;
+    }
+    if (top + tooltipEl.offsetHeight > window.innerHeight) {
+      top = e.clientY - tooltipEl.offsetHeight - 15;
+    }
+    tooltipEl.style.left = left + 'px';
+    tooltipEl.style.top = top + 'px';
+  }
+});
+document.addEventListener('mouseout', e => {
+  const target = e.target.closest('[data-tip]');
+  if (target) {
+    tooltipEl.style.opacity = '0';
+  }
+});
+
+/* 环形图计算 */
+function polar(cx, cy, r, deg){
+  const a = (deg - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+}
+function donutSector(cx, cy, R, r, a0, a1){
+  const p1 = polar(cx, cy, R, a0);
+  const p2 = polar(cx, cy, R, a1);
+  const p3 = polar(cx, cy, r, a1);
+  const p4 = polar(cx, cy, r, a0);
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  const f = n => n.toFixed(2);
+  return `M${f(p1.x)},${f(p1.y)} A${R},${R} 0 ${large} 1 ${f(p2.x)},${f(p2.y)} ` +
+         `L${f(p3.x)},${f(p3.y)} A${r},${r} 0 ${large} 0 ${f(p4.x)},${f(p4.y)} Z`;
+}
+
+function renderDonut(svgEl, data, opts = {}){
+  if (!svgEl) return;
+  const R = 46, r = opts.inner || 29;
+  const total = data.reduce((s, d) => s + d.value, 0) || 1;
+  let angle = 0, paths = '';
+  data.forEach(d => {
+    const sweep = d.value / total * 360;
+    const pct = (d.value / total * 100).toFixed(1);
+    if (sweep > 0.25){
+      paths += `<path d="${donutSector(50, 50, R, r, angle, angle + sweep)}" fill="${d.color}" data-tip="${d.name}：${fmt(d.value)} 人 (${pct}%)"></path>`;
+    }
+    angle += sweep;
+  });
+  let center = '';
+  if (opts.centerLabel){
+    center =
+      `<text x="50" y="47" class="donut-center-value">${opts.centerValue}</text>` +
+      `<text x="50" y="59" class="donut-center-label">${opts.centerLabel}</text>`;
+  }
+  svgEl.setAttribute('viewBox', '0 0 100 100');
+  svgEl.innerHTML = paths + center;
+}
+
+function renderLegend(el, data){
+  if (!el) return;
+  const total = data.reduce((s, d) => s + d.value, 0) || 1;
+  el.innerHTML = data.map(d => `
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${d.color}"></span>
+      <span class="legend-name">${d.name}</span>
+      <span class="legend-val">${fmt(d.value)}</span>
+      <span class="legend-pct">${(d.value / total * 100).toFixed(1)}%</span>
+    </div>`).join('');
+}
+
+function animateValue(el, target, dur = 1400){
+  if (!el) return;
+  const start = performance.now();
+  function step(now){
+    const p = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(target * eased));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderMap(svgEl, data){
+  if (!svgEl) return;
+  const max = Math.max(...data.map(d => d.value));
+  let out = '';
+  data.forEach(d => {
+    const t = d.value / max;
+    const op = (0.10 + t * 0.58).toFixed(2);
+    out += `<g class="town" data-tip="${d.name}：${fmt(d.value)} 人">
+      <path d="${d.path}"
+            fill="rgba(34,211,238,${op})"
+            stroke="rgba(56,189,248,.55)"
+            stroke-width="1"
+            stroke-linejoin="round"></path>
+      <text x="${d.cx}" y="${d.cy}" class="map-name">${d.name}</text>
+      <text x="${d.cx}" y="${d.cy + 14}" class="map-val">${fmt(d.value)}</text>
+    </g>`;
+  });
+  svgEl.setAttribute('viewBox', '0 0 400 285');
+  svgEl.innerHTML = out;
+}
+
+function renderHBar(el, data, opts = {}){
+  if (!el) return;
+  const max = Math.max(...data.map(d => d.value));
+  el.innerHTML = data.map((d, i) => `
+    <div class="hbar-row" data-tip="${d.name}：${fmt(d.value)} 人 ${opts.showPct ? `(占比 ${(d.value/max*100).toFixed(1)}%)` : ''}">
+      <span class="hbar-name">${d.name}</span>
+      <div class="hbar-track">
+        <div class="hbar-fill" style="width:0%;background:${d.color || 'linear-gradient(90deg,rgba(59,130,246,.95),#22d3ee)'}"
+             data-w="${(d.value / max * 100).toFixed(1)}"></div>
+      </div>
+      <span class="hbar-val">${opts.pct ? (d.value / max * 100).toFixed(1) + '%' : fmt(d.value)}</span>
+    </div>`).join('');
+
+  requestAnimationFrame(() => {
+    el.querySelectorAll('.hbar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.w + '%';
+    });
+  });
+}
+
+function renderScrollList(el, rows, htmlFn){
+  if (!el) return;
+  const html = rows.map(htmlFn).join('');
+  el.innerHTML = html + html; // 复制一份用于无缝滚动
+}
+
+/* ============================================================
+   时钟与标签页
+   ============================================================ */
+function tickClock(){
+  const now = new Date();
+  const p = n => String(n).padStart(2, '0');
+  $('#clockTime').textContent = `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+  $('#clockDate').textContent =
+    `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${'日一二三四五六'[now.getDay()]}`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    const target = document.getElementById(tab.dataset.target);
+    if (target){
+      target.classList.add('active');
+      target.querySelectorAll('.hbar-fill').forEach(bar => {
+        const w = bar.dataset.w || '0';
+        bar.style.width = '0%';
+        requestAnimationFrame(() => { bar.style.width = w + '%'; });
+      });
+    }
+  });
+});
+
+/* ============================================================
+   数据定义
+   ============================================================ */
+const chronicKpiData = [
+  { label: '管理患者总数', value: 128650, icon: 'user', color: '#22d3ee' },
+  { label: '县域医疗机构数', value: 186,   icon: 'hospital', color: '#3b82f6' },
+  { label: '医护团队总人数', value: 2340,  icon: 'staff', color: '#10b981' },
+  { label: '今日纳管病人数', value: 1286,  icon: 'add', color: '#f59e0b' },
+  { label: '今日建档人数',   value: 968,   icon: 'file', color: '#a78bfa' },
+  { label: '今日随访人数',   value: 2415,  icon: 'phone', color: '#f472b6' }
+];
+
+const diseaseData = [
+  { name: '高血压',     confirmed: 28640, high: 14040, color: '#22d3ee' },
+  { name: '糖尿病',     confirmed: 18320, high: 9830,  color: '#3b82f6' },
+  { name: '冠心病',     confirmed: 9820,  high: 5800,  color: '#a78bfa' },
+  { name: '脑卒中',     confirmed: 7640,  high: 4840,  color: '#f472b6' },
+  { name: '慢阻肺',     confirmed: 6120,  high: 3750,  color: '#f59e0b' },
+  { name: '慢性肾脏病', confirmed: 3980,  high: 2440,  color: '#10b981' }
+];
+
+const chronicTowns = [
+  { name: '古峰镇',   value: 48887, path: 'M 110,112 L 198,104 L 200,192 L 114,200 Z',   cx: 155, cy: 152 },
+  { name: '屏城乡',   value: 11579, path: 'M 20,104 L 110,112 L 114,200 L 26,192 Z',      cx: 65,  cy: 152 },
+  { name: '棠口镇',   value: 10292, path: 'M 198,104 L 290,110 L 288,198 L 200,192 Z',    cx: 244, cy: 152 },
+  { name: '双溪镇',   value: 10292, path: 'M 292,20 L 376,30 L 380,100 L 290,110 Z',      cx: 335, cy: 62  },
+  { name: '代溪镇',   value: 9649,  path: 'M 290,110 L 380,100 L 378,190 L 288,198 Z',    cx: 334, cy: 150 },
+  { name: '长桥镇',   value: 9004,  path: 'M 26,192 L 114,200 L 108,284 L 22,278 Z',      cx: 67,  cy: 238 },
+  { name: '甘棠乡',   value: 8362,  path: 'M 114,200 L 200,192 L 202,280 L 108,284 Z',    cx: 156, cy: 240 },
+  { name: '熙岭乡',   value: 7076,  path: 'M 200,192 L 378,190 L 374,284 L 202,280 Z',    cx: 288, cy: 238 },
+  { name: '岭下乡',   value: 5146,  path: 'M 112,18 L 204,24 L 198,104 L 110,112 Z',      cx: 157, cy: 64  },
+  { name: '寿山乡',   value: 4503,  path: 'M 204,24 L 292,20 L 290,110 L 198,104 Z',      cx: 246, cy: 64  },
+  { name: '路下乡',   value: 3860,  path: 'M 24,26 L 112,18 L 110,112 L 20,104 Z',        cx: 66,  cy: 66  }
+];
+
+const orgData = [
+  { name: '屏南县医院',       value: 38620 },
+  { name: '屏南县中医院',     value: 26340 },
+  { name: '屏南县妇幼保健院', value: 14280 },
+  { name: '古峰社区服务中心', value: 12460 },
+  { name: '双溪镇卫生院',     value: 9870  },
+  { name: '代溪镇卫生院',     value: 8320  },
+  { name: '棠口镇卫生院',     value: 7460  },
+  { name: '其他基层医疗机构', value: 11300 }
+].sort((a, b) => b.value - a.value);
+
+const layerData = {
+  '高血压': [
+    { name: '1级（低危）', value: 18640, color: '#10b981' },
+    { name: '2级（中危）', value: 13250, color: '#f59e0b' },
+    { name: '3级（高危）', value: 10790, color: '#ef4444' }
+  ],
+  '糖尿病': [
+    { name: '低风险层', value: 12480, color: '#10b981' },
+    { name: '中风险层', value: 9860,  color: '#f59e0b' },
+    { name: '高风险层', value: 5810,  color: '#ef4444' }
+  ],
+  '冠心病': [
+    { name: '稳定期',   value: 8420, color: '#10b981' },
+    { name: '不稳定期', value: 4620, color: '#f59e0b' },
+    { name: '急性期',   value: 2580, color: '#ef4444' }
+  ],
+  '脑卒中': [
+    { name: '低危', value: 6240, color: '#10b981' },
+    { name: '中危', value: 4180, color: '#f59e0b' },
+    { name: '高危', value: 2060, color: '#ef4444' }
+  ],
+  '慢阻肺': [
+    { name: 'GOLD 1-2级', value: 5480, color: '#10b981' },
+    { name: 'GOLD 3级',   value: 2860, color: '#f59e0b' },
+    { name: 'GOLD 4级',   value: 1530, color: '#ef4444' }
+  ],
+  '慢性肾脏病': [
+    { name: 'CKD 1-2期', value: 3620, color: '#10b981' },
+    { name: 'CKD 3期',   value: 1880, color: '#f59e0b' },
+    { name: 'CKD 4-5期', value: 920,  color: '#ef4444' }
+  ]
+};
+
+const bpData = [
+  { name: '正常',     value: 4260,  color: '#10b981' },
+  { name: '正常高值', value: 8120,  color: '#22d3ee' },
+  { name: '1级异常',  value: 9860,  color: '#f59e0b' },
+  { name: '2级异常',  value: 6740,  color: '#fb923c' },
+  { name: '3级异常',  value: 3120,  color: '#ef4444' }
+];
+const bgData = [
+  { name: '正常',       value: 5240, color: '#10b981' },
+  { name: '空腹受损',   value: 8460, color: '#22d3ee' },
+  { name: '轻度异常',   value: 7250, color: '#f59e0b' },
+  { name: '中度异常',   value: 4380, color: '#fb923c' },
+  { name: '重度异常',   value: 1860, color: '#ef4444' }
+];
+
+const referralRecords = [
+  { name: '张*明', from: '古峰社区服务中心', to: '屏南县医院',   time: '09:24', type: 'up',   reason: '血压持续偏高' },
+  { name: '李*华', from: '屏南县医院',       to: '双溪镇卫生院', time: '09:41', type: 'down', reason: '病情稳定下转' },
+  { name: '王*芳', from: '代溪镇卫生院',     to: '屏南县中医院', time: '10:03', type: 'up',   reason: '血糖控制不佳' },
+  { name: '刘*国', from: '屏南县医院',       to: '棠口镇卫生院', time: '10:18', type: 'down', reason: '术后康复管理' },
+  { name: '陈*梅', from: '屏城乡卫生院',     to: '屏南县医院',   time: '10:35', type: 'up',   reason: '疑似急性冠脉' },
+  { name: '赵*强', from: '屏南县中医院',     to: '长桥镇卫生院', time: '10:52', type: 'down', reason: '慢阻肺稳定期' },
+  { name: '孙*丽', from: '甘棠乡卫生院',     to: '屏南县医院',   time: '11:07', type: 'up',   reason: '肾功能异常待查' },
+  { name: '周*平', from: '屏南县医院',       to: '古峰社区服务中心', time: '11:20', type: 'down', reason: '转回社区随访' }
+];
+
+const alertRecords = [
+  { name: '李*华', info: '血压 186/112 mmHg，超出3级阈值', level: 'danger', time: '10:12' },
+  { name: '王*芳', info: '空腹血糖 16.8 mmol/L，重度异常', level: 'danger', time: '10:26' },
+  { name: '张*明', info: '收缩压 172 mmHg，连续3天偏高',   level: 'warn',   time: '10:38' },
+  { name: '刘*国', info: '餐后血糖 14.2 mmol/L，超出目标', level: 'warn',   time: '10:51' },
+  { name: '陈*梅', info: '心率 132 次/分，明显异常',       level: 'danger', time: '11:04' },
+  { name: '赵*强', info: '血氧饱和度 88%，低于安全值',     level: 'danger', time: '11:17' },
+  { name: '孙*丽', info: '血肌酐 386 μmol/L，肾功能异常',  level: 'warn',   time: '11:29' },
+  { name: '周*平', info: 'BMI 32.6，体重持续上升',         level: 'warn',   time: '11:42' }
+];
+
+const tumorKpiData = [
+  { label: '初筛人次',     value: 56820, icon: 'search', color: '#22d3ee' },
+  { label: '管理患者总数', value: 8640,  icon: 'user', color: '#3b82f6' },
+  { label: '医疗机构数',   value: 186,   icon: 'hospital', color: '#10b981' },
+  { label: '医护团队总人数', value: 2340, icon: 'staff', color: '#a78bfa' },
+  { label: '随访次数',     value: 32150, icon: 'phone', color: '#f59e0b' },
+  { label: '归档人数',     value: 1280,  icon: 'folder', color: '#f472b6' }
+];
+
+const cancerData = [
+  { name: '肺癌',     value: 2140 },
+  { name: '胃癌',     value: 1280 },
+  { name: '肝癌',     value: 1160 },
+  { name: '结直肠癌', value: 1080 },
+  { name: '乳腺癌',   value: 940  },
+  { name: '甲状腺癌', value: 820  },
+  { name: '食管癌',   value: 680  },
+  { name: '宫颈癌',   value: 420  },
+  { name: '前列腺癌', value: 320  }
+].sort((a, b) => b.value - a.value);
+
+const cohortData = [
+  { name: '中风险人群',   value: 2680, color: '#22d3ee' },
+  { name: '高危人群',     value: 1960, color: '#f59e0b' },
+  { name: '初诊初治',     value: 1420, color: '#3b82f6' },
+  { name: '肿瘤患者',     value: 1280, color: '#ef4444' },
+  { name: '外院就诊',     value: 620,  color: '#a78bfa' },
+  { name: '对接专科就诊', value: 380,  color: '#10b981' },
+  { name: '死亡',         value: 180,  color: '#64748b' },
+  { name: '拒绝回访',     value: 120,  color: '#f472b6' }
+];
+
+const tumorTowns = [
+  { name: '古峰镇',   value: 3283, path: chronicTowns[0].path, cx: 155, cy: 152 },
+  { name: '屏城乡',   value: 778,  path: chronicTowns[1].path, cx: 65,  cy: 152 },
+  { name: '棠口镇',   value: 691,  path: chronicTowns[2].path, cx: 244, cy: 152 },
+  { name: '双溪镇',   value: 691,  path: chronicTowns[3].path, cx: 335, cy: 62  },
+  { name: '代溪镇',   value: 648,  path: chronicTowns[4].path, cx: 334, cy: 150 },
+  { name: '长桥镇',   value: 605,  path: chronicTowns[5].path, cx: 67,  cy: 238 },
+  { name: '甘棠乡',   value: 562,  path: chronicTowns[6].path, cx: 156, cy: 240 },
+  { name: '熙岭乡',   value: 475,  path: chronicTowns[7].path, cx: 288, cy: 238 },
+  { name: '岭下乡',   value: 346,  path: chronicTowns[8].path, cx: 157, cy: 64  },
+  { name: '寿山乡',   value: 302,  path: chronicTowns[9].path, cx: 246, cy: 64  },
+  { name: '路下乡',   value: 259,  path: chronicTowns[10].path, cx: 66, cy: 66  }
+];
+
+const tumorOrgData = [
+  { name: '屏南县医院',       value: 3260 },
+  { name: '屏南县中医院',     value: 1840 },
+  { name: '屏南县妇幼保健院', value: 1120 },
+  { name: '古峰社区服务中心', value: 680  },
+  { name: '双溪镇卫生院',     value: 520  },
+  { name: '代溪镇卫生院',     value: 460  },
+  { name: '长桥镇卫生院',     value: 380  },
+  { name: '其他基层医疗机构', value: 380  }
+].sort((a, b) => b.value - a.value);
+
+const todayScreenData = [
+  { name: '血液异常指标初筛', value: 132, color: '#22d3ee' },
+  { name: '肿瘤相关检查初筛', value: 286, color: '#3b82f6' }
+];
+
+const tumorReferralRecords = [
+  { name: '黄*军', from: '双溪镇卫生院',     to: '屏南县医院',   time: '09:16', type: 'up',   reason: '肺结节待确诊' },
+  { name: '林*芳', from: '屏南县医院',       to: '古峰社区服务中心', time: '09:38', type: 'down', reason: '术后康复随访' },
+  { name: '徐*国', from: '代溪镇卫生院',     to: '屏南县医院',   time: '10:02', type: 'up',   reason: '胃镜异常待查' },
+  { name: '何*丽', from: '屏南县医院',       to: '长桥镇卫生院', time: '10:21', type: 'down', reason: '化疗间歇期管理' },
+  { name: '马*强', from: '棠口镇卫生院',     to: '屏南县医院',   time: '10:44', type: 'up',   reason: '肿瘤标志物异常' },
+  { name: '谢*梅', from: '屏南县中医院',     to: '甘棠乡卫生院', time: '11:05', type: 'down', reason: '内分泌治疗随访' }
+];
+
+/* ============================================================
+   渲染：慢病
+   ============================================================ */
+function renderChronic(){
+  const kpiWrap = $('#chronicKpi');
+  kpiWrap.innerHTML = chronicKpiData.map(d => `
+    <div class="kpi" style="--kc:${d.color}">
+      <div class="kpi-icon">${icons[d.icon] || ''}</div>
+      <div>
+        <div class="kpi-value" data-val="${d.value}">0</div>
+        <div class="kpi-label">${d.label}</div>
+      </div>
+    </div>`).join('');
+  kpiWrap.querySelectorAll('.kpi-value').forEach(el => animateValue(el, Number(el.dataset.val)));
+
+  const barsWrap = $('#diseaseBars');
+  const maxTotal = Math.max(...diseaseData.map(d => d.confirmed + d.high));
+  barsWrap.innerHTML = diseaseData.map(d => {
+    const total = d.confirmed + d.high;
+    const hConf = d.confirmed / maxTotal * 100;
+    const hHigh = d.high / maxTotal * 100;
+    return `
+      <div class="bar-col" data-tip="${d.name}：总计 ${fmt(total)} 人 (确诊 ${fmt(d.confirmed)} / 高危 ${fmt(d.high)})">
+        <div class="bar-total">${fmt(total)}</div>
+        <div class="bar-track">
+          <div class="bar-seg" style="height:${hHigh}%;background:${d.color};opacity:.42"></div>
+          <div class="bar-seg conf" style="height:${hConf}%;background:${d.color}"></div>
+        </div>
+        <div class="bar-name">${d.name}</div>
+      </div>`;
+  }).join('');
+
+  renderMap($('#chronicMap'), chronicTowns);
+  renderHBar($('#townBars'), chronicTowns);
+  renderHBar($('#orgBars'), orgData, { showPct: true });
+
+  const tabsWrap = $('#layerTabs');
+  const keys = Object.keys(layerData);
+  tabsWrap.innerHTML = keys.map((k, i) =>
+    `<button class="seg ${i === 0 ? 'active' : ''}" data-key="${k}">${k}</button>`
+  ).join('');
+
+  function drawLayer(key){
+    const data = layerData[key];
+    renderDonut($('#layerDonut'), data, {
+      inner: 29, centerValue: fmt(data.reduce((s, d) => s + d.value, 0)), centerLabel: '管理人数'
+    });
+    renderLegend($('#layerLegend'), data);
+  }
+  drawLayer(keys[0]);
+  tabsWrap.addEventListener('click', e => {
+    const btn = e.target.closest('.seg');
+    if (!btn) return;
+    tabsWrap.querySelectorAll('.seg').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    drawLayer(btn.dataset.key);
+  });
+
+  renderDonut($('#bpDonut'), bpData, { inner: 29, centerValue: fmt(bpData.reduce((s, d) => s + d.value, 0)), centerLabel: '血压监测' });
+  renderLegend($('#bpLegend'), bpData);
+  renderDonut($('#bgDonut'), bgData, { inner: 29, centerValue: fmt(bgData.reduce((s, d) => s + d.value, 0)), centerLabel: '血糖监测' });
+  renderLegend($('#bgLegend'), bgData);
+
+  animateValue($('#upCount'), 86);
+  animateValue($('#downCount'), 142);
+  renderScrollList($('#referralList'), referralRecords, (r, i) => `
+    <div class="list-row">
+      <span class="idx">${(i % referralRecords.length) + 1}</span>
+      <span class="name">${r.name}</span>
+      <span class="tag ${r.type}">${r.type === 'up' ? '上转' : '下转'}</span>
+      <span class="mid">${r.from} → ${r.to} · ${r.reason}</span>
+      <span class="time">${r.time}</span>
+    </div>`);
+
+  renderScrollList($('#alertList'), alertRecords, (r, i) => `
+    <div class="list-row">
+      <span class="idx" style="background:rgba(239,68,68,.16);color:#f87171">${(i % alertRecords.length) + 1}</span>
+      <span class="name">${r.name}</span>
+      <span class="tag ${r.level}">${r.level === 'danger' ? '危急' : '预警'}</span>
+      <span class="mid">${r.info}</span>
+      <span class="time">${r.time}</span>
+    </div>`);
+}
+
+/* ============================================================
+   渲染：肿瘤
+   ============================================================ */
+function renderTumor(){
+  const kpiWrap = $('#tumorKpi');
+  kpiWrap.innerHTML = tumorKpiData.map(d => `
+    <div class="kpi" style="--kc:${d.color}">
+      <div class="kpi-icon">${icons[d.icon] || ''}</div>
+      <div>
+        <div class="kpi-value" data-val="${d.value}">0</div>
+        <div class="kpi-label">${d.label}</div>
+      </div>
+    </div>`).join('');
+  kpiWrap.querySelectorAll('.kpi-value').forEach(el => animateValue(el, Number(el.dataset.val)));
+
+  renderHBar($('#cancerBars'), cancerData);
+  renderDonut($('#cohortDonut'), cohortData, { inner: 30, centerValue: fmt(cohortData.reduce((s, d) => s + d.value, 0)), centerLabel: '管理总数' });
+  renderLegend($('#cohortLegend'), cohortData);
+  renderMap($('#tumorMap'), tumorTowns);
+  renderHBar($('#tumorTownBars'), tumorTowns);
+  renderHBar($('#tumorOrgBars'), tumorOrgData, { showPct: true });
+
+  animateValue($('#todayBlood'), 132);
+  animateValue($('#todayExam'), 286);
+  renderDonut($('#todayDonut'), todayScreenData, { inner: 28, centerValue: fmt(todayScreenData.reduce((s, d) => s + d.value, 0)), centerLabel: '今日初筛' });
+  renderLegend($('#todayLegend'), todayScreenData);
+
+  animateValue($('#tumorUp'), 486);
+  animateValue($('#tumorDown'), 732);
+  renderScrollList($('#tumorReferralList'), tumorReferralRecords, (r, i) => `
+    <div class="list-row">
+      <span class="idx">${(i % tumorReferralRecords.length) + 1}</span>
+      <span class="name">${r.name}</span>
+      <span class="tag ${r.type}">${r.type === 'up' ? '上转' : '下转'}</span>
+      <span class="mid">${r.from} → ${r.to} · ${r.reason}</span>
+      <span class="time">${r.time}</span>
+    </div>`);
+}
+
+renderChronic();
+renderTumor();
+</script>
+</body>
+</html>
