@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>页面导航</title>
+</head>
+<body>
+  <h2>6个页面入口</h2>
+  <ul>
+    <li><a href="./CDMP.html">页面 1</a></li>
+    <li><a href="./TMS.html">页面 2</a></li>
+    <li><a href="./Patient Mobile.html">页面 3</a></li>
+    <li><a href="./Clinician Mobile.html">页面 4</a></li>
+    <li><a href="./Data Dashboard.html">页面 5</a></li>
+  </ul>
+</body>
+</html>
